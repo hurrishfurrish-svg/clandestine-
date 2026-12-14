@@ -1,0 +1,41 @@
+/* Clandestine service worker: keeps the app working offline. */
+var SHELL = 'clandestine-shell-v1';
+var RUNTIME = 'clandestine-runtime-v1';
+var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+var CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== SHELL && k !== RUNTIME; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+function swr(cacheName, req, matchOpts) {
+  return caches.open(cacheName).then(function (cache) {
+    return cache.match(req, matchOpts).then(function (hit) {
+      var net = fetch(req).then(function (res) {
+        if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    });
+  });
+}
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin === self.location.origin) {
+    if (req.mode === 'navigate') {
+      e.respondWith(swr(SHELL, new Request('index.html'), { ignoreSearch: true }));
+    } else {
+      e.respondWith(swr(SHELL, req, { ignoreSearch: true }));
+    }
+  } else if (CDN_HOSTS.indexOf(url.hostname) >= 0) {
+    e.respondWith(swr(RUNTIME, req));
+  }
+});
