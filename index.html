@@ -332,7 +332,8 @@ body.reading { overflow: hidden; }
 .rstage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--bg); }
 #epubHost { position: absolute; top: 14px; bottom: 2px; left: var(--rm); right: var(--rm); }
 #pdfWrap { position: absolute; inset: 0; overflow: auto; background: var(--bg); -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
-#pdfPageBox { position: relative; width: max-content; margin: 0 auto; }
+#pdfRow { display: flex; justify-content: center; width: max-content; min-width: 100%; }
+#pdfPageBox { position: relative; overflow: hidden; flex: none; }
 #pdfCanvas { display: block; }
 .textLayer { position: absolute; left: 0; top: 0; overflow: hidden; line-height: 1; z-index: 2; text-size-adjust: none; -webkit-text-size-adjust: none; }
 .textLayer span, .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
@@ -858,7 +859,7 @@ body.reading { overflow: hidden; }
   <div class="rstage" id="rstage">
     <div id="epubHost" hidden></div>
     <div id="pdfWrap" hidden>
-      <div id="pdfPageBox"><canvas id="pdfCanvas"></canvas><div class="textLayer" id="pdfText"></div></div>
+      <div id="pdfRow"><div id="pdfPageBox"><canvas id="pdfCanvas"></canvas><div class="textLayer" id="pdfText"></div></div></div>
     </div>
     <div class="dimmer" id="dimmer"></div>
     <div class="rloading" id="rLoading" hidden>Opening…</div>
@@ -987,7 +988,7 @@ body.reading { overflow: hidden; }
       <div class="aarow" id="pdfOnly" hidden>
         <label class="lbl" for="rzoom">PDF zoom <output id="rzoomOut" for="rzoom"></output></label>
         <input type="range" id="rzoom" min="0.6" max="3" step="0.1">
-        <div class="row"><button class="chip" type="button" id="tintBtn" aria-pressed="true">Tint pages to my theme</button></div>
+        <div class="row"><button class="chip" type="button" id="tintBtn" aria-pressed="true">Tint pages to my theme</button><button class="chip" type="button" id="trimBtn" aria-pressed="true">Trim blank page margins</button></div>
       </div>
     </div>
 
@@ -1078,7 +1079,7 @@ body.reading { overflow: hidden; }
   var THEMES = ['oat', 'blush', 'sage', 'cocoa'];
   var FONT_KEYS = ['classic', 'modern', 'typewriter', 'clean'];
   var HEAD_SCALE = { classic: 1.45, modern: 1.25, typewriter: 1.1, clean: 1.2 };
-  var settings = { theme: null, font: 'classic', size: 19, lh: 1.7, rsize: 19, rlh: 1.6, margin: 22, justify: true, dim: 0, tint: true, cite: 'mla', keyClicks: false, pageSound: false, sfxVol: 0.5, echo: false };
+  var settings = { theme: null, font: 'classic', size: 19, lh: 1.7, rsize: 19, rlh: 1.6, margin: 22, justify: true, dim: 0, tint: true, trim: true, cite: 'mla', keyClicks: false, pageSound: false, sfxVol: 0.5, echo: false };
   var legacyPaper = null;
   try { var st = JSON.parse(lsGet(KEY_SET) || '{}'); Object.assign(settings, st); legacyPaper = st.paper; } catch (e) {}
   if (!settings.theme && legacyPaper) settings.theme = legacyPaper === 'dark' ? 'cocoa' : 'oat';
@@ -2716,7 +2717,7 @@ body.reading { overflow: hidden; }
     try { if (rendition) rendition.destroy(); } catch (e) {}
     try { if (book) book.destroy(); } catch (e) {}
     try { if (pdfDoc) pdfDoc.destroy(); } catch (e) {}
-    rendition = null; book = null; pdfDoc = null; searchTok++;
+    rendition = null; book = null; pdfDoc = null; pdfTrim = null; searchTok++;
     epubCfi = null; epubHref = ''; epubLabel = ''; epubFrac = null; locReady = false; tocItems = []; tocCur = -1; quoteText = '';
     var id = bookId; bookId = null; bookKind = ''; bookTitle = '';
     $('epubHost').textContent = ''; $('epubHost').hidden = true; $('pdfWrap').hidden = true; $('pdfText').textContent = '';
@@ -2969,6 +2970,7 @@ body.reading { overflow: hidden; }
     $('rzoom').value = pdfZoom; $('rzoomOut').textContent = Math.round(pdfZoom * 100) + '%';
     $('justBtn').setAttribute('aria-pressed', String(!!settings.justify));
     $('tintBtn').setAttribute('aria-pressed', String(!!settings.tint));
+    $('trimBtn').setAttribute('aria-pressed', String(settings.trim !== false));
     document.querySelectorAll('[data-margin]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-margin')) === settings.margin)); });
     var marginChanged = lastMargin !== null && lastMargin !== settings.margin; lastMargin = settings.margin;
     if (rendition) applyReaderStyle(!!reflow || marginChanged);
@@ -2982,6 +2984,7 @@ body.reading { overflow: hidden; }
   $('rzoom').addEventListener('input', function (e) { pdfZoom = Number(e.target.value); $('rzoomOut').textContent = Math.round(pdfZoom * 100) + '%'; renderPdf(); });
   $('justBtn').addEventListener('click', function () { settings.justify = !settings.justify; saveAndApply(true); });
   $('tintBtn').addEventListener('click', function () { settings.tint = !settings.tint; saveAndApply(false); });
+  $('trimBtn').addEventListener('click', function () { settings.trim = settings.trim === false; saveAndApply(false); });
   document.querySelectorAll('[data-margin]').forEach(function (b) {
     b.addEventListener('click', function () { settings.margin = Number(b.getAttribute('data-margin')); saveAndApply(true); });
   });
@@ -3164,7 +3167,44 @@ body.reading { overflow: hidden; }
         if (t) { bookTitle = t; $('rTitle').textContent = t; $('notesBook').textContent = t; }
       }).catch(function () {});
       buildPdfToc(doc);
-      renderPdf();
+      pdfTrim = null;
+      return pdfDetectTrim(doc).catch(function () { return null; }).then(function (t) { if (pdfDoc === doc) { pdfTrim = t; renderPdf(); } });
+    });
+  }
+  var pdfTrim = null;
+  // Looks at a few pages at low resolution and finds where the text block starts and ends, so the blank margins can be cut.
+  function pdfDetectTrim(doc) {
+    var n = doc.numPages, k = Math.min(8, n), idx = [], i;
+    for (i = 0; i < k; i++) idx.push(k === 1 ? 1 : 1 + Math.round(i * (n - 1) / (k - 1)));
+    var found = [];
+    return idx.reduce(function (chain, pn) {
+      return chain.then(function () {
+        return doc.getPage(pn).then(function (page) {
+          var v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 360 / v1.width });
+          var cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+          var cx = cv.getContext('2d', { willReadFrequently: true });
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+          return page.render({ canvasContext: cx, viewport: vp }).promise.then(function () {
+            var w = cv.width, h = cv.height, d = cx.getImageData(0, 0, w, h).data;
+            function lum(x, y) { var o = (y * w + x) * 4; return d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11; }
+            var bg = (lum(3, 3) + lum(w - 4, 3) + lum(3, h - 4) + lum(w - 4, h - 4)) / 4;
+            var edge = Math.max(4, Math.round(w * 0.015)), x0 = -1, x1 = -1, x, y, c;
+            for (x = edge; x < w - edge; x++) {
+              c = 0; for (y = edge; y < h - edge; y += 1) { if (Math.abs(lum(x, y) - bg) > 45) { c++; if (c >= 2) break; } }
+              if (c >= 2) { if (x0 < 0) x0 = x; x1 = x; }
+            }
+            if (x0 >= 0) found.push({ x0: x0 / w, x1: (x1 + 1) / w });
+          });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      if (!found.length) return null;
+      var maxW = Math.max.apply(null, found.map(function (f) { return f.x1 - f.x0; }));
+      var keep = found.filter(function (f) { return f.x1 - f.x0 >= maxW * 0.6; });
+      var a = Math.min.apply(null, keep.map(function (f) { return f.x0; })) - 0.012, b = Math.max.apply(null, keep.map(function (f) { return f.x1; })) + 0.012;
+      a = Math.max(0, a); b = Math.min(1, b);
+      if (b - a > 0.9 || b - a < 0.3) return null;
+      return { x0: a, x1: b };
     });
   }
   function tintCanvas(ctx, w, h) {
@@ -3196,9 +3236,13 @@ body.reading { overflow: hidden; }
     var doc = pdfDoc, pg = pdfPage;
     doc.getPage(pg).then(function (page) {
       var wrap = $('pdfWrap'), canvas = $('pdfCanvas');
-      var avail = Math.max(200, wrap.clientWidth - 8);
+      var pad = 14, tr = settings.trim !== false ? pdfTrim : null, f = tr ? tr.x1 - tr.x0 : 1;
+      var avail = Math.max(200, wrap.clientWidth - 2 * pad);
       var v1 = page.getViewport({ scale: 1 });
-      var vp = page.getViewport({ scale: avail / v1.width * pdfZoom });
+      var vp = page.getViewport({ scale: avail / (f * v1.width) * pdfZoom });
+      var offX = pad - (tr ? tr.x0 * vp.width : 0);
+      $('pdfPageBox').style.width = Math.floor(f * vp.width + 2 * pad) + 'px';
+      canvas.style.marginLeft = Math.round(offX) + 'px'; $('pdfText').style.marginLeft = Math.round(offX) + 'px';
       var dpr = Math.min(window.devicePixelRatio || 1, 3);
       canvas.width = Math.floor(vp.width * dpr); canvas.height = Math.floor(vp.height * dpr);
       canvas.style.width = Math.floor(vp.width) + 'px'; canvas.style.height = Math.floor(vp.height) + 'px';
@@ -3252,10 +3296,34 @@ body.reading { overflow: hidden; }
       var t = e.changedTouches[0];
       if (pdfZoom <= 1.05 && !String(window.getSelection()).trim()) swipe(t.clientX - x0, t.clientY - y0);
     }, { passive: true });
+    var lastTap = { t: 0, x: 0, y: 0 }, tapTimer = null;
+    function selectWordAt(x, y) {
+      var rng = null;
+      try {
+        if (document.caretRangeFromPoint) rng = document.caretRangeFromPoint(x, y);
+        else if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(x, y); if (p) { rng = document.createRange(); rng.setStart(p.offsetNode, p.offset); } }
+      } catch (e) {}
+      var n = rng && rng.startContainer;
+      if (!n || n.nodeType !== 3 || !$('pdfText').contains(n)) { toast('Double-tap right on a word. If the page is a scan, it has no text to pick.'); return; }
+      var t = n.nodeValue, i = rng.startOffset, a = i, b = i;
+      function isW(c) { return /[\p{L}\p{M}'’-]/u.test(c); }
+      while (a > 0 && isW(t.charAt(a - 1))) a--;
+      while (b < t.length && isW(t.charAt(b))) b++;
+      if (a === b) { toast('Double-tap right on a word.'); return; }
+      var r2 = document.createRange(); r2.setStart(n, a); r2.setEnd(n, b);
+      var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r2);
+    }
     w.addEventListener('click', function (e) {
       if (String(window.getSelection()).trim()) return;
-      var r = $('rstage').getBoundingClientRect();
-      tapAt((e.clientX - r.left) / Math.max(1, r.width));
+      var now = Date.now(), near = Math.abs(e.clientX - lastTap.x) < 40 && Math.abs(e.clientY - lastTap.y) < 40;
+      if (tapTimer && now - lastTap.t < 380 && near) {
+        clearTimeout(tapTimer); tapTimer = null; lastTap.t = 0; lastGesture = now;
+        selectWordAt(e.clientX, e.clientY); return;
+      }
+      lastTap = { t: now, x: e.clientX, y: e.clientY };
+      var r = $('rstage').getBoundingClientRect(), frac = (e.clientX - r.left) / Math.max(1, r.width);
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function () { tapTimer = null; tapAt(frac); }, 330);
     });
   })();
   document.addEventListener('selectionchange', debounce(function () {
