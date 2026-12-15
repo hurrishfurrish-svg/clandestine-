@@ -219,6 +219,50 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 28px
 .cardbox img { display: block; margin: 0 auto; max-width: 100%; max-height: 44vh; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); background: var(--bg); min-height: 80px; }
 .sw { width: 34px; padding: 0; min-height: 34px; border-radius: 50%; }
 .sw span { margin: 0; }
+/* Drawer */
+.top .lhs { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hamb, .dclose { flex: none; width: 44px; height: 44px; margin-left: -8px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.dclose { margin-left: -10px; }
+.hamb:hover, .dclose:hover { background: var(--accent-soft); }
+.hamb:focus-visible, .dclose:focus-visible, .dback:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hamb svg, .dclose svg, .dback svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dscrim { position: fixed; inset: 0; z-index: 19; background: rgba(20, 14, 10, .45); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+.dscrim.open { opacity: 1; visibility: visible; transition: opacity .2s ease; }
+.drawer { position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: min(88vw, 360px); max-width: 100%; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); border-right: 1px solid var(--line); box-shadow: 8px 0 32px -12px rgba(0, 0, 0, .45); transform: translateX(-102%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.drawer.open { transform: none; visibility: visible; transition: transform .22s ease; }
+.dhead { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px 16px; }
+.dphead { flex: none; display: none; align-items: center; gap: 8px; padding: 6px 14px 10px 8px; border-bottom: 1px solid var(--line); }
+.drawer.inpanel .dphead { display: flex; }
+.drawer.inpanel .dhead { display: none; }
+.dback { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: 12px; background: transparent; color: var(--accent); cursor: pointer; font-weight: 500; }
+.dback:hover { background: var(--accent-soft); }
+.dphead b { font-size: 16px; font-weight: 600; }
+.dbody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 14px 24px 16px; -webkit-overflow-scrolling: touch; }
+.dmenu { display: grid; gap: 6px; }
+.drawer.inpanel .dmenu { display: none; }
+.dgrp { margin: 12px 0 2px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.dmenu .tab { display: grid; gap: 1px; width: 100%; min-height: 54px; padding: 8px 14px; border-radius: 12px; text-align: left; align-content: center; background: transparent; color: var(--ink); cursor: pointer; }
+.dmenu .tab b { font-weight: 600; font-size: 15px; }
+.dmenu .tab span { font-size: 12px; color: var(--muted); }
+.dmenu .tab[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.drawer .panel { max-height: none; overflow: visible; border: 0; background: transparent; padding: 12px 0 0; }
+.drawer .panel .grid { grid-template-columns: 1fr; }
+.drawer .panel .row { min-width: 0; }
+.drawer .panel .txt, .drawer .panel textarea, .drawer .panel select { max-width: 100%; }
+.drawer .panel > div { min-width: 0; }
+.lkbar { display: flex; gap: 8px; margin-bottom: 8px; }
+.lkbar .txt { flex: 1; min-width: 0; }
+.lkres:empty { display: none; }
+.lkres { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: var(--surface); display: grid; gap: 6px; }
+.lkres .lw { font-family: var(--font-head); font-size: 22px; font-weight: 600; }
+.lkres .pos { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.lkres .df { font-family: var(--font-text); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.lkres .ex { font-size: 14px; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+.ocrpill { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); max-width: calc(100% - 32px); min-height: 40px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); cursor: pointer; font-weight: 500; text-align: center; box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .5); }
+.ocrpill:disabled { opacity: .85; cursor: progress; }
+.textLayer span.ocr { overflow: visible; }
+.rdr, #rstage { max-width: 100%; overflow-x: hidden; }
+#pdfWrap:not(.zoomed) { overflow-x: hidden; }
 /* Pinned notes, listen, poetry */
 .selprev { flex: 1 0 100%; max-width: 280px; padding: 4px 8px 6px; font-size: 14px; line-height: 1.4; font-family: var(--font-text); overflow-wrap: anywhere; border-bottom: 1px solid color-mix(in srgb, var(--bg) 25%, transparent); margin-bottom: 2px; }
 .mk .nt { font-family: var(--font-text); font-size: 14px; line-height: 1.4; color: var(--accent); overflow-wrap: anywhere; }
@@ -424,7 +468,7 @@ body.reading { overflow: hidden; }
   border-radius: 10px; z-index: 60; text-align: center;
 }
 
-.app.focus .tabs, .app.focus .panel, .app.focus .stats, .app.focus .notes, .app.focus .seg, .app.focus .rtop { display: none; }
+.app.focus .stats, .app.focus .notes, .app.focus .seg, .app.focus .rtop { display: none; }
 .app.focus .brand { opacity: .4; }
 
 .txt { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 0 10px; font-family: var(--font-ui); }
@@ -435,33 +479,38 @@ body.reading { overflow: hidden; }
 </head>
 <body>
 <div class="app" id="app" data-mode="write">
-  <div class="col">
-    <header class="top ui">
-      <div class="brand">Clandestine</div>
-      <div class="meta">
-        <span id="miniWords" hidden></span>
-        <span class="tmini" hidden></span>
-        <div class="seg" role="group" aria-label="Mode">
-          <button type="button" data-mode-btn="write" aria-pressed="true">Write</button>
-          <button type="button" data-mode-btn="read" aria-pressed="false">Read</button>
-        </div>
-        <button class="btn" data-only="write" id="focusBtn" type="button" aria-pressed="false">Focus</button>
+    <div class="dscrim" id="dScrim"></div>
+    <aside class="drawer ui" id="drawer" aria-label="Menu" aria-hidden="true">
+      <div class="dhead">
+        <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="brand">Clandestine</div>
       </div>
-    </header>
-
-    <nav class="tabs ui" aria-label="Tools">
-      <button class="tab" type="button" data-panel="drafts" data-only="write" aria-expanded="false">Drafts</button>
-      <button class="tab" type="button" data-panel="look" aria-expanded="false">Look</button>
-      <button class="tab" type="button" data-panel="sparks" data-only="write" aria-expanded="false">Sparks</button>
-      <button class="tab" type="button" data-panel="polish" data-only="write" aria-expanded="false">Polish</button>
-      <button class="tab" type="button" data-panel="pace" data-only="write" aria-expanded="false">Pace</button>
-      <button class="tab" type="button" data-panel="mood" aria-expanded="false">Mood</button>
-      <button class="tab" type="button" data-panel="ai" aria-expanded="false">AI</button>
-      <button class="tab" type="button" data-panel="lex" data-only="read" aria-expanded="false">Lexicon</button>
-      <button class="tab" type="button" data-panel="cp" data-only="read" aria-expanded="false">Commonplace</button>
-      <button class="tab" type="button" data-panel="more" id="moreTab" aria-expanded="false">More</button>
-    </nav>
-
+      <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
+      <div class="dbody" id="dBody">
+        <nav class="dmenu" id="dMenu" aria-label="Tools">
+          <div class="dgrp">Make it yours</div>
+          <button class="tab" type="button" data-panel="look" aria-expanded="false"><b>Themes and fonts</b><span>Paper colour, type and size</span></button>
+          <button class="tab" type="button" data-panel="mood" aria-expanded="false"><b>Mood</b><span>Sounds, timers and sprints</span></button>
+          <div class="dgrp">Reading</div>
+          <button class="tab" type="button" data-panel="stats" aria-expanded="false"><b>Reading stats</b><span>Streak, minutes and goals</span></button>
+          <button class="tab" type="button" data-panel="lex" aria-expanded="false"><b>Lexicon</b><span>Words you saved, and look up any word</span></button>
+          <button class="tab" type="button" data-panel="cp" aria-expanded="false"><b>Commonplace</b><span>Lines you love</span></button>
+          <div class="dgrp" data-only="write">Writing tools</div>
+          <button class="tab" type="button" data-panel="drafts" data-only="write" aria-expanded="false"><b>Drafts</b><span>Switch, duplicate or delete</span></button>
+          <button class="tab" type="button" data-panel="sparks" data-only="write" aria-expanded="false"><b>Sparks</b><span>Prompts to get started</span></button>
+          <button class="tab" type="button" data-panel="polish" data-only="write" aria-expanded="false"><b>Polish</b><span>Tighten and reword</span></button>
+          <button class="tab" type="button" data-panel="pace" data-only="write" aria-expanded="false"><b>Pace</b><span>Sentence length and word echo</span></button>
+          <button class="tab" type="button" data-panel="essay" data-only="write" aria-expanded="false"><b>Essay</b><span>Thesis, outline, citations</span></button>
+          <button class="tab" type="button" data-panel="poetry" data-only="write" aria-expanded="false"><b>Poetry</b><span>Syllables, rhymes, lines</span></button>
+          <button class="tab" type="button" data-panel="swap" data-only="write" aria-expanded="false"><b>Swap</b><span>Find another word</span></button>
+          <button class="tab" type="button" data-panel="voice" data-only="write" aria-expanded="false"><b>Voice</b><span>Dictate and read back</span></button>
+          <button class="tab" type="button" data-panel="card" data-only="write" aria-expanded="false"><b>Quote card</b><span>Turn a line into a picture</span></button>
+          <button class="tab" type="button" data-panel="export" data-only="write" aria-expanded="false"><b>Export</b><span>Copy or download</span></button>
+          <button class="tab focusrow" type="button" id="focusBtn" data-only="write" aria-pressed="false"><b>Focus mode</b><span>Hide everything but your page</span></button>
+          <div class="dgrp">More</div>
+          <button class="tab" type="button" data-panel="ai" aria-expanded="false"><b>AI helper</b><span>Ask for ideas and edits</span></button>
+          <button class="tab" type="button" data-panel="backup" aria-expanded="false"><b>Backup</b><span>Save or restore everything</span></button>
+        </nav>
     <section class="panel ui" id="panelWrap" hidden>
       <div data-panel="look" hidden>
         <div class="grid">
@@ -783,6 +832,25 @@ body.reading { overflow: hidden; }
         </div>
       </div>
     </section>
+      </div>
+    </aside>
+  <div class="col">
+    <header class="top ui">
+      <div class="lhs">
+        <button class="hamb" type="button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="brand">Clandestine</div>
+      </div>
+      <div class="meta">
+        <span id="miniWords" hidden></span>
+        <span class="tmini" hidden></span>
+        <div class="seg" role="group" aria-label="Mode">
+          <button type="button" data-mode-btn="write" aria-pressed="true">Write</button>
+          <button type="button" data-mode-btn="read" aria-pressed="false">Read</button>
+        </div>
+      </div>
+    </header>
+
+
 
     <!-- WRITE MODE -->
     <main class="sheet" data-only="write">
@@ -900,6 +968,7 @@ body.reading { overflow: hidden; }
   </div>
 
   <button class="lapill ui" type="button" id="laPill" hidden></button>
+  <button class="ocrpill ui" type="button" id="ocrBtn" hidden></button>
   <div class="scrim" id="scrim"></div>
   <div class="rsheet" id="sheet" role="dialog" aria-label="Book tools">
     <div class="stabs" role="tablist" id="sTabs">
@@ -988,7 +1057,7 @@ body.reading { overflow: hidden; }
       <div class="aarow" id="pdfOnly" hidden>
         <label class="lbl" for="rzoom">PDF zoom <output id="rzoomOut" for="rzoom"></output></label>
         <input type="range" id="rzoom" min="0.6" max="3" step="0.1">
-        <div class="row"><button class="chip" type="button" id="tintBtn" aria-pressed="true">Tint pages to my theme</button><button class="chip" type="button" id="trimBtn" aria-pressed="true">Trim blank page margins</button></div>
+        <div class="row"><button class="chip" type="button" id="tintBtn" aria-pressed="true">Tint pages to my theme</button><button class="chip" type="button" id="trimBtn" aria-pressed="true">Trim blank page margins</button><button class="chip" type="button" id="ocrAutoBtn" aria-pressed="false">Auto-read scanned pages</button></div>
       </div>
     </div>
 
@@ -1079,7 +1148,7 @@ body.reading { overflow: hidden; }
   var THEMES = ['oat', 'blush', 'sage', 'cocoa'];
   var FONT_KEYS = ['classic', 'modern', 'typewriter', 'clean'];
   var HEAD_SCALE = { classic: 1.45, modern: 1.25, typewriter: 1.1, clean: 1.2 };
-  var settings = { theme: null, font: 'classic', size: 19, lh: 1.7, rsize: 19, rlh: 1.6, margin: 22, justify: true, dim: 0, tint: true, trim: true, cite: 'mla', keyClicks: false, pageSound: false, sfxVol: 0.5, echo: false };
+  var settings = { theme: null, font: 'classic', size: 19, lh: 1.7, rsize: 19, rlh: 1.6, margin: 22, justify: true, dim: 0, tint: true, trim: true, autoOcr: false, cite: 'mla', keyClicks: false, pageSound: false, sfxVol: 0.5, echo: false };
   var legacyPaper = null;
   try { var st = JSON.parse(lsGet(KEY_SET) || '{}'); Object.assign(settings, st); legacyPaper = st.paper; } catch (e) {}
   if (!settings.theme && legacyPaper) settings.theme = legacyPaper === 'dark' ? 'cocoa' : 'oat';
@@ -1206,16 +1275,89 @@ body.reading { overflow: hidden; }
   var currentPanel = null, notesOpen = false;
   var panelWrap = $('panelWrap');
 
+  /* ---------- Back-button history ---------- */
+  var navStack = [], navIgnore = 0, navSilent = false;
+  var navClosers = {
+    drawer: function () { drawerHideUI(); },
+    panel: function () { resetPanelUI(); },
+    book: function () { closeReader(); },
+    sheet: function () { closeSheet(); },
+    card: function () { closeCard(); }
+  };
+  try { history.replaceState({ clandRoot: 1 }, ''); } catch (e) {}
+  function navPush(layer) {
+    if (navSilent) return;
+    navStack.push(layer);
+    try { history.pushState({ clandLayer: layer }, ''); } catch (e) {}
+  }
+  function navDrop() {
+    if (navSilent) return;
+    var ls = [].slice.call(arguments), removed = 0, i;
+    while (navStack.length && ls.indexOf(navStack[navStack.length - 1]) >= 0 && removed < ls.length) { navStack.pop(); removed++; }
+    ls.forEach(function (l) { /* a layer that was not on top just leaves the list */
+      i = navStack.lastIndexOf(l); if (i >= 0 && removed >= 0 && ls.length > removed) { navStack.splice(i, 1); }
+    });
+    if (removed) { navIgnore++; try { history.go(-removed); } catch (e) { navIgnore--; } }
+  }
+  window.addEventListener('popstate', function () {
+    if (navIgnore > 0) { navIgnore--; return; }
+    var l = navStack.pop();
+    if (!l || !navClosers[l]) return;
+    navSilent = true;
+    try { navClosers[l](); } finally { navSilent = false; }
+  });
+
+  /* ---------- Slide-out drawer ---------- */
+  var drawerOpen = false;
+  function drawerShowUI() {
+    drawerOpen = true;
+    $('drawer').classList.add('open'); $('dScrim').classList.add('open');
+    $('drawer').setAttribute('aria-hidden', 'false'); $('menuBtn').setAttribute('aria-expanded', 'true');
+  }
+  function drawerHideUI() {
+    drawerOpen = false;
+    $('drawer').classList.remove('open'); $('dScrim').classList.remove('open');
+    $('drawer').setAttribute('aria-hidden', 'true'); $('menuBtn').setAttribute('aria-expanded', 'false');
+  }
+  function openDrawer() { if (drawerOpen) return; drawerShowUI(); navPush('drawer'); }
+  function resetPanelUI() {
+    currentPanel = null;
+    document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+    panelWrap.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = true; });
+    panelWrap.hidden = true; $('drawer').classList.remove('inpanel');
+    onPanelChange(null);
+  }
+  function closeDrawer() {
+    if (!drawerOpen) return;
+    var hadPanel = !!currentPanel;
+    resetPanelUI(); drawerHideUI();
+    if (hadPanel) navDrop('panel', 'drawer'); else navDrop('drawer');
+  }
+  $('menuBtn').addEventListener('click', function () { if (drawerOpen) closeDrawer(); else openDrawer(); });
+  $('dClose').addEventListener('click', closeDrawer);
+  $('dScrim').addEventListener('click', closeDrawer);
+  $('dBack').addEventListener('click', function () { if (currentPanel) openPanel(currentPanel); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !drawerOpen || !$('cardDlg').hidden) return;
+    if (currentPanel) openPanel(currentPanel); else closeDrawer();
+  });
+
   function openPanel(name) {
+    var was = currentPanel;
     currentPanel = (currentPanel === name) ? null : name;
     document.querySelectorAll('.tab').forEach(function (t) {
-      var p = t.getAttribute('data-panel');
-      t.setAttribute('aria-expanded', String(p === currentPanel));
+      t.setAttribute('aria-expanded', String(t.getAttribute('data-panel') === currentPanel));
     });
-    var shown = !!currentPanel && [].some.call(document.querySelectorAll('.tab[data-panel]'), function (t) { return t.getAttribute('data-panel') === currentPanel && t.offsetParent !== null; });
-    $('moreTab').setAttribute('aria-expanded', String(currentPanel === 'more' || (!!currentPanel && !shown)));
     panelWrap.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== currentPanel; });
     panelWrap.hidden = !currentPanel;
+    $('drawer').classList.toggle('inpanel', !!currentPanel);
+    if (currentPanel) {
+      var tb = document.querySelector('.tab[data-panel="' + currentPanel + '"] b');
+      $('dPTitle').textContent = tb ? tb.textContent : '';
+      if (!drawerOpen) openDrawer();
+      if (!was) navPush('panel');
+      $('dBody').scrollTop = 0;
+    } else if (was) { navDrop('panel'); }
     if (currentPanel === 'polish') updateTarget();
     onPanelChange(currentPanel);
   }
@@ -1664,7 +1806,7 @@ body.reading { overflow: hidden; }
     if (on && mode === 'write' && !pacingOn) bodyEl.focus();
     scheduleResize();
   }
-  focusBtn.addEventListener('click', function () { setFocus(!appEl.classList.contains('focus')); });
+  focusBtn.addEventListener('click', function () { setFocus(!appEl.classList.contains('focus')); closeDrawer(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && appEl.classList.contains('focus')) setFocus(false); });
 
   /* ================= V2 tools ================= */
@@ -2077,7 +2219,7 @@ body.reading { overflow: hidden; }
     if (!text) { toast('Highlight a line first.'); return; }
     card.text = text; card.src = src || ''; card.theme = null;
     $('cardSrc').value = card.src; $('cardDl').disabled = true;
-    syncCardUI(); $('cardDlg').hidden = false; renderCard();
+    syncCardUI(); if ($('cardDlg').hidden) navPush('card'); $('cardDlg').hidden = false; renderCard();
   }
   function syncCardUI() {
     document.querySelectorAll('[data-cratio]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cratio') === card.ratio)); });
@@ -2085,7 +2227,7 @@ body.reading { overflow: hidden; }
     document.querySelectorAll('[data-ctheme]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ctheme') === t)); });
     $('cardShare').hidden = !(navigator.canShare && navigator.share);
   }
-  function closeCard() { $('cardDlg').hidden = true; card.seq++; if (card.url) { URL.revokeObjectURL(card.url); card.url = null; } $('cardImg').removeAttribute('src'); }
+  function closeCard() { var was = !$('cardDlg').hidden; $('cardDlg').hidden = true; if (was) navDrop('card'); card.seq++; if (card.url) { URL.revokeObjectURL(card.url); card.url = null; } $('cardImg').removeAttribute('src'); }
   document.querySelectorAll('[data-cratio]').forEach(function (b) { b.addEventListener('click', function () { card.ratio = b.getAttribute('data-cratio'); syncCardUI(); renderCard(); }); });
   document.querySelectorAll('[data-ctheme]').forEach(function (b) { b.addEventListener('click', function () { card.theme = b.getAttribute('data-ctheme'); syncCardUI(); renderCard(); }); });
   $('cardSrc').addEventListener('input', debounce(function () { card.src = $('cardSrc').value; renderCard(); }, 300));
@@ -2672,7 +2814,7 @@ body.reading { overflow: hidden; }
   }
 
   /* ---------- Open and close ---------- */
-  var pushed = false, ignorePop = false, wl = null, clockTimer = null;
+  var wl = null, clockTimer = null;
   function wakeOn() {
     try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { if (wl === l) wl = null; }); }).catch(function () {}); } catch (e) {}
   }
@@ -2688,7 +2830,7 @@ body.reading { overflow: hidden; }
     curTab = 'toc'; setChrome(false); closeSheet(); clearSel();
     bookmarks = jget(bmKey(), []); highlights = jget(hlKey(), []);
     $('pdfOnly').hidden = m.kind !== 'pdf';
-    try { history.pushState({ clandReader: 1 }, ''); pushed = true; } catch (e) {}
+    navPush('book');
     wakeOn(); tickClock(); clearInterval(clockTimer); clockTimer = setInterval(tickClock, 20000);
     loadNotes();
     libBlob(id).then(function (file) {
@@ -2717,7 +2859,7 @@ body.reading { overflow: hidden; }
     try { if (rendition) rendition.destroy(); } catch (e) {}
     try { if (book) book.destroy(); } catch (e) {}
     try { if (pdfDoc) pdfDoc.destroy(); } catch (e) {}
-    rendition = null; book = null; pdfDoc = null; pdfTrim = null; searchTok++;
+    rendition = null; book = null; pdfDoc = null; pdfTrim = null; ocrCache = {}; ocrBusy = false; pdfScanned = false; $('ocrBtn').hidden = true; searchTok++;
     epubCfi = null; epubHref = ''; epubLabel = ''; epubFrac = null; locReady = false; tocItems = []; tocCur = -1; quoteText = '';
     var id = bookId; bookId = null; bookKind = ''; bookTitle = '';
     $('epubHost').textContent = ''; $('epubHost').hidden = true; $('pdfWrap').hidden = true; $('pdfText').textContent = '';
@@ -2725,14 +2867,10 @@ body.reading { overflow: hidden; }
     $('rdr').classList.remove('chrome', 'sheetopen', 'aa'); $('selBar').hidden = true;
     $('tocList').textContent = ''; $('marksList').textContent = ''; $('sRes').textContent = ''; $('sStat').textContent = '';
     clearInterval(clockTimer); wakeOff();
-    if (pushed) { pushed = false; ignorePop = true; try { history.back(); } catch (e) { ignorePop = false; } }
+    navDrop('sheet', 'book');
     if (id && books[id]) saveMeta(books[id]);
     renderShelf();
   }
-  window.addEventListener('popstate', function () {
-    if (ignorePop) { ignorePop = false; return; }
-    if (readerOpen) { pushed = false; closeReader(); }
-  });
   $('rBack').addEventListener('click', closeReader);
   function flushPos() {
     if (!bookId) return;
@@ -2748,10 +2886,11 @@ body.reading { overflow: hidden; }
   /* ---------- Chrome (bars) and sheet ---------- */
   function setChrome(on) { chromeOn = !!on; $('rdr').classList.toggle('chrome', chromeOn); }
   function openSheet(tab) {
+    if (!sheetIsOpen()) navPush('sheet');
     $('rdr').classList.add('sheetopen'); setChrome(false); clearSel();
     showTab(tab || curTab);
   }
-  function closeSheet() { $('rdr').classList.remove('sheetopen', 'aa'); }
+  function closeSheet() { var was = sheetIsOpen(); $('rdr').classList.remove('sheetopen', 'aa'); if (was) navDrop('sheet'); }
   function sheetIsOpen() { return $('rdr').classList.contains('sheetopen'); }
   var showTab = function (t) {
     curTab = t;
@@ -2938,7 +3077,8 @@ body.reading { overflow: hidden; }
       'p,li,dd,blockquote{text-align:' + (settings.justify ? 'justify' : 'start') + ' !important;' + (settings.justify ? 'hyphens:auto;-webkit-hyphens:auto;' : '') + '}' +
       'h1,h2,h3,h4,h5,h6{font-family:' + head + ' !important;line-height:1.25 !important;text-align:start !important;}' +
       'a,a *{color:' + accent + ' !important;}' +
-      'img,svg,video{max-width:100% !important;height:auto !important;}' +
+      'img,svg,video,table,pre,iframe{max-width:100% !important;height:auto !important;}' +
+      'pre{white-space:pre-wrap !important;}p,li,td,th,blockquote,h1,h2,h3,h4,h5,h6,a{overflow-wrap:anywhere !important;word-break:normal;}' +
       '::selection{background:' + sel + ' !important;}';
   }
   function applyReaderStyle(reflow) {
@@ -2971,6 +3111,7 @@ body.reading { overflow: hidden; }
     $('justBtn').setAttribute('aria-pressed', String(!!settings.justify));
     $('tintBtn').setAttribute('aria-pressed', String(!!settings.tint));
     $('trimBtn').setAttribute('aria-pressed', String(settings.trim !== false));
+    $('ocrAutoBtn').setAttribute('aria-pressed', String(!!settings.autoOcr));
     document.querySelectorAll('[data-margin]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-margin')) === settings.margin)); });
     var marginChanged = lastMargin !== null && lastMargin !== settings.margin; lastMargin = settings.margin;
     if (rendition) applyReaderStyle(!!reflow || marginChanged);
@@ -2984,6 +3125,8 @@ body.reading { overflow: hidden; }
   $('rzoom').addEventListener('input', function (e) { pdfZoom = Number(e.target.value); $('rzoomOut').textContent = Math.round(pdfZoom * 100) + '%'; renderPdf(); });
   $('justBtn').addEventListener('click', function () { settings.justify = !settings.justify; saveAndApply(true); });
   $('tintBtn').addEventListener('click', function () { settings.tint = !settings.tint; saveAndApply(false); });
+  $('ocrAutoBtn').addEventListener('click', function () { settings.autoOcr = !settings.autoOcr; saveSettings(); readerApplyChips(); if (settings.autoOcr && pdfScanned) runOcr(); });
+  function readerApplyChips() { $('ocrAutoBtn').setAttribute('aria-pressed', String(!!settings.autoOcr)); }
   $('trimBtn').addEventListener('click', function () { settings.trim = settings.trim === false; saveAndApply(false); });
   document.querySelectorAll('[data-margin]').forEach(function (b) {
     b.addEventListener('click', function () { settings.margin = Number(b.getAttribute('data-margin')); saveAndApply(true); });
@@ -3167,7 +3310,7 @@ body.reading { overflow: hidden; }
         if (t) { bookTitle = t; $('rTitle').textContent = t; $('notesBook').textContent = t; }
       }).catch(function () {});
       buildPdfToc(doc);
-      pdfTrim = null;
+      pdfTrim = null; ocrCache = {}; ocrBusy = false; pdfScanned = false; ocrPill('');
       return pdfDetectTrim(doc).catch(function () { return null; }).then(function (t) { if (pdfDoc === doc) { pdfTrim = t; renderPdf(); } });
     });
   }
@@ -3228,7 +3371,71 @@ body.reading { overflow: hidden; }
     var lib = pdfjs();
     if (!lib || typeof lib.renderTextLayer !== 'function') return;
     try { lib.renderTextLayer({ textContentSource: page.streamTextContent(), container: tl, viewport: vp, textDivs: [] }); } catch (e) {}
+    if (ocrCache[pdfPage]) applyOcr(ocrCache[pdfPage]);
   }
+
+  /* ---------- Scanned PDFs: read the page with OCR (Tesseract.js) ---------- */
+  var OCR_LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'];
+  var ocrCache = {}, ocrBusy = false, pdfScanned = false;
+  function ensureOcr() {
+    if (window.Tesseract) return Promise.resolve();
+    return loadScript(OCR_LIBS[0]).catch(function () { return loadScript(OCR_LIBS[1]); }).then(function () { if (!window.Tesseract) throw new Error('ocr'); });
+  }
+  function ocrPill(text, busy) {
+    var b = $('ocrBtn'); b.hidden = !text || !readerOpen || bookKind !== 'pdf';
+    b.textContent = text || ''; b.disabled = !!busy;
+  }
+  function detectScanned(page, pg) {
+    page.getTextContent().then(function (tc) {
+      if (pg !== pdfPage || !pdfDoc) return;
+      var has = tc.items.some(function (i) { return i.str && i.str.trim(); });
+      pdfScanned = !has && !ocrCache[pg];
+      if (pdfScanned && !ocrBusy) { ocrPill('Scanned page. Tap to make its words tappable', false); if (settings.autoOcr) runOcr(); }
+      else if (!ocrBusy) ocrPill('');
+    }).catch(function () {});
+  }
+  function applyOcr(res) {
+    var tl = $('pdfText'), tw = tl.offsetWidth || parseFloat(tl.style.width) || 0; if (!tw || !res) return;
+    var k = tw / res.w; tl.textContent = '';
+    var frag = document.createDocumentFragment();
+    res.words.forEach(function (w) {
+      var sp = document.createElement('span'); sp.className = 'ocr'; sp.textContent = w.t + ' ';
+      var h = Math.max(6, (w.y1 - w.y0) * k);
+      sp.style.cssText = 'left:' + (w.x0 * k) + 'px;top:' + (w.y0 * k) + 'px;width:' + Math.max(4, (w.x1 - w.x0) * k) + 'px;height:' + h + 'px;font-size:' + (h * 0.85) + 'px;line-height:' + h + 'px;';
+      frag.appendChild(sp);
+    });
+    tl.appendChild(frag);
+  }
+  function runOcr() {
+    if (!pdfDoc || ocrBusy) return;
+    var pn = pdfPage, doc = pdfDoc;
+    if (ocrCache[pn]) { applyOcr(ocrCache[pn]); ocrPill(''); return; }
+    ocrBusy = true; ocrPill('Getting the reader ready… (needs internet the first time)', true);
+    ensureOcr().then(function () { return doc.getPage(pn); }).then(function (page) {
+      var v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(3, Math.max(1.5, 1800 / v1.width)) });
+      var cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+      return page.render({ canvasContext: cx, viewport: vp }).promise.then(function () {
+        ocrPill('Reading the page…', true);
+        return window.Tesseract.recognize(cv, 'eng', { logger: function (m) { if (m && m.status === 'recognizing text' && typeof m.progress === 'number' && pn === pdfPage) ocrPill('Reading the page… ' + Math.round(m.progress * 100) + '%', true); } });
+      }).then(function (r) {
+        var words = ((r && r.data && r.data.words) || []).filter(function (w) { return w && w.text && w.text.trim() && w.bbox && (w.confidence == null || w.confidence > 30); }).map(function (w) { return { t: w.text.trim(), x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 }; });
+        return { w: cv.width, h: cv.height, words: words };
+      });
+    }).then(function (res) {
+      ocrBusy = false; if (doc !== pdfDoc) return;
+      ocrCache[pn] = res;
+      if (pn === pdfPage) {
+        applyOcr(res); pdfScanned = false;
+        if (res.words.length) { ocrPill(''); toast('Done. Double-tap any word for its meaning.'); }
+        else { ocrPill('No words found on this page. Tap to try again', false); ocrCache[pn] = null; delete ocrCache[pn]; }
+      } else { ocrPill(''); }
+    }).catch(function (e) {
+      ocrBusy = false;
+      ocrPill(e && e.message === 'ocr' || /Could not load/.test(String(e && e.message)) ? 'Could not load the reader. Check your connection and tap to retry' : 'That page could not be read. Tap to retry', false);
+    });
+  }
+  $('ocrBtn').addEventListener('click', runOcr);
   function renderPdf() {
     if (!pdfDoc) return;
     if (pdfBusy) { pdfAgain = true; return; }
@@ -3236,6 +3443,7 @@ body.reading { overflow: hidden; }
     var doc = pdfDoc, pg = pdfPage;
     doc.getPage(pg).then(function (page) {
       var wrap = $('pdfWrap'), canvas = $('pdfCanvas');
+      wrap.classList.toggle('zoomed', pdfZoom > 1.05);
       var pad = 14, tr = settings.trim !== false ? pdfTrim : null, f = tr ? tr.x1 - tr.x0 : 1;
       var avail = Math.max(200, wrap.clientWidth - 2 * pad);
       var v1 = page.getViewport({ scale: 1 });
@@ -3252,6 +3460,7 @@ body.reading { overflow: hidden; }
         if (pg !== lastPdfDrawn) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
         lastPdfDrawn = pg;
         drawTextLayer(page, vp);
+        detectScanned(page, pg);
       });
     }).catch(function () { toast('That page could not be drawn.'); }).then(function () {
       pdfBusy = false;
@@ -3617,6 +3826,29 @@ body.reading { overflow: hidden; }
   var LEX_KEY = 'clandestine:lexicon:v1', lexicon = jget(LEX_KEY, []), lexHosts = [];
   if (!Array.isArray(lexicon)) lexicon = [];
   function buildLexHost(host) {
+    var lk = mk('div', 'lkbar'), li = mk('input', 'txt'), lg = mk('button', 'btn small primary', 'Look up'), lres = mk('div', 'lkres');
+    li.type = 'search'; li.placeholder = 'Look up any word'; li.setAttribute('aria-label', 'Look up any word'); li.autocomplete = 'off'; li.autocapitalize = 'none'; li.spellcheck = false; lg.type = 'button';
+    lk.appendChild(li); lk.appendChild(lg); host.appendChild(lk); host.appendChild(lres);
+    function quick() {
+      var w = cleanWord(li.value); lres.textContent = '';
+      if (!w) { lres.appendChild(mk('div', 'df', 'Type one English word.')); return; }
+      lres.appendChild(mk('div', 'df', 'Looking up “' + w + '”…'));
+      lookupWord(w).then(function (rec) {
+        lres.textContent = '';
+        if (!rec) { lres.appendChild(mk('div', 'df', 'No definition found for “' + w + '”.')); return; }
+        var top = mk('div', ''); top.appendChild(mk('span', 'lw', rec.w)); if (rec.ph) top.appendChild(mk('span', 'm', '  ' + rec.ph)); lres.appendChild(top);
+        rec.meanings.slice(0, 3).forEach(function (m) { if (m.pos) lres.appendChild(mk('div', 'pos', m.pos)); lres.appendChild(mk('div', 'df', m.def)); if (m.ex) lres.appendChild(mk('div', 'ex', '“' + m.ex + '”')); });
+        var sv = mk('button', 'btn small', ''), has = function () { return lexicon.some(function (x) { return x.word === rec.w && !x.bookId; }); };
+        function lab() { sv.textContent = has() ? '✓ In your Lexicon' : '+ Save to Lexicon'; sv.disabled = has(); }
+        sv.type = 'button'; lab();
+        sv.addEventListener('click', function () {
+          var m0 = rec.meanings[0]; lexicon.unshift({ id: uid(), word: rec.w, pos: m0.pos, ph: rec.ph, def: m0.def, book: '', bookId: '', at: Date.now() });
+          lsSet(LEX_KEY, JSON.stringify(lexicon)); renderLex(); lab(); toast('Saved to your Lexicon.');
+        });
+        var ar = mk('div', 'row'); ar.appendChild(sv); lres.appendChild(ar);
+      }).catch(function (e) { lres.textContent = ''; lres.appendChild(mk('div', 'df', e && e.message === 'http' ? 'The dictionary is busy. Try again in a moment.' : 'Could not reach the dictionary. Words you have looked up before work offline.')); });
+    }
+    lg.addEventListener('click', quick); li.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); quick(); } });
     var bar = mk('div', 'hbar'), q = mk('input', 'txt'), copy = mk('button', 'btn small', 'Copy all'), list = mk('div', ''), note = mk('p', 'note');
     q.type = 'search'; q.placeholder = 'Search your words'; q.setAttribute('aria-label', 'Search your words'); q.autocomplete = 'off';
     note.style.margin = '0 0 8px';
@@ -3749,7 +3981,7 @@ body.reading { overflow: hidden; }
          ['Copy', function () { Promise.resolve(copyText('“' + x.text + '”' + (x.book ? ' — ' + x.book : ''))).then(function (ok) { toast(ok ? 'Copied.' : 'Could not copy.'); }); }],
          ['To draft', function () {
             var v = bodyEl.value.replace(/\s+$/, '');
-            bodyEl.value = (v ? v + '\n\n' : '') + '> ' + x.text + (x.book ? '\n— ' + x.book : '') + '\n'; saveNow(); updateStats(); toast('Added to the end of your draft.');
+            bodyEl.value = (v ? v + '\n\n' : '') + '> ' + x.text + (x.book ? '\n— ' + x.book : '') + '\n'; saveNow(); updateStats(); toast('Added to the end of your draft.'); closeDrawer();
           }],
          ['To essay', function () { quoteToEssay(x, e); }],
          ['Tags', function () {
@@ -3798,7 +4030,7 @@ body.reading { overflow: hidden; }
       go.appendChild(mk('b', '', (t || '').trim() || 'Untitled draft'));
       go.appendChild(mk('span', 'pv', (tx || '').replace(/\s+/g, ' ').trim().slice(0, 90) || 'Empty'));
       go.appendChild(mk('span', 'm', fmt(counts(tx || '').words) + ' words · ' + plainDate(d.at)));
-      go.addEventListener('click', function () { switchDraft(d.id); openPanel('drafts'); });
+      go.addEventListener('click', function () { switchDraft(d.id); closeDrawer(); });
       var dup = mk('button', 'x', '⧉'); dup.type = 'button'; dup.setAttribute('aria-label', 'Duplicate'); dup.title = 'Duplicate';
       dup.addEventListener('click', function () {
         saveNow(); var c = JSON.parse(JSON.stringify(d)); c.id = uid(); c.title = ((t || '').trim() || 'Untitled draft') + ' (copy)'; c.at = Date.now(); c.created = Date.now();
@@ -3828,7 +4060,7 @@ body.reading { overflow: hidden; }
   function newDraft() {
     saveNow();
     var d = { id: uid(), title: '', text: '', at: Date.now(), created: Date.now() };
-    drafts.push(d); cur = d; persistDrafts(); loadCur(); renderDrafts(); openPanel('drafts'); try { titleEl.focus(); } catch (e) {}
+    drafts.push(d); cur = d; persistDrafts(); loadCur(); renderDrafts(); closeDrawer(); try { titleEl.focus(); } catch (e) {}
   }
   function deleteDraft(id) {
     drafts = drafts.filter(function (x) { return x.id !== id; });
@@ -4044,7 +4276,7 @@ body.reading { overflow: hidden; }
       var v = bodyEl.value.replace(/\s+$/, '');
       bodyEl.value = (v ? v + '\n\n' : '') + '“' + x.text + '”' + cite + '.\n';
       if (s3) markUsed(key);
-      saveNow(); updateStats(); toast(s3 ? 'Added to your essay with its citation.' : 'Added to your essay.');
+      saveNow(); updateStats(); toast(s3 ? 'Added to your essay with its citation.' : 'Added to your essay.'); closeDrawer();
     }
     if (!x.book || src) { insert(src || null); return; }
     if (entryEl.querySelector('.srcform')) return;
