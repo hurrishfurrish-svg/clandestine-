@@ -540,6 +540,21 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
 .myrow { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
 .mytxt b { font-family: var(--font-head); font-size: 19px; overflow-wrap: anywhere; }
 .mytxt .df { overflow-wrap: anywhere; }
+
+/* ---- v10 app-like touch: no blue flashes, no accidental text selection in the UI, soft transitions ---- */
+html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: manipulation; overscroll-behavior: none; }
+* { -webkit-tap-highlight-color: transparent; }
+body { -webkit-user-select: none; user-select: none; }
+textarea, input, [contenteditable], #editor, .edwrap, .df, .dp-def, .dp-ex, .suggest, .spark, .q, .lkres, .mytxt, #pdfText, #pdfText span, .selectable { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+button, a, summary, .tab, .chip, .cont, .drow, .ent, .tbpill { -webkit-user-select: none; user-select: none; }
+button, .tab, .chip, .cont, .drow, .tabbar button, .shelf-grid > * { transition: transform .12s ease, background-color .18s ease, border-color .18s ease, opacity .18s ease; }
+button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:active { transform: scale(.96); opacity: .88; }
+.tabbar button:active .tbpill { background: var(--accent-soft); }
+.app[data-mode] > * { animation: vfade .22s ease; }
+.panel, .dlg, .drawer .panel { animation: vrise .22s ease; }
+.rdr:not([hidden]) { animation: vrise .25s ease; }
+@keyframes vfade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vrise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -550,7 +565,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
-      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 9 (TypeScript shell)</div>
+      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 10</div>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
