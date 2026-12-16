@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); color-scheme: light; }
@@ -557,6 +558,32 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
 .rdr:not([hidden]) { animation: vrise .25s ease; }
 @keyframes vfade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes vrise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---- v11 luxe: Satoshi type, deep emerald, midnight and gold ---- */
+:root { --font-ui: "Satoshi", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-clean-head: "Satoshi", "DM Sans", system-ui, sans-serif; --f-clean-body: "Satoshi", "Inter", system-ui, sans-serif;
+  --gold: #B8893A; --gold-soft: #E9D9B4;
+  --bg: #F5F0E4; --surface: #FFFCF5; --ink: #181A17; --muted: #5B5F57; --line: #DFD3B8;
+  --accent: #0E4B3C; --accent-ink: #FBF5E6; --accent-soft: #DDE9DF; --sel: #E6D6A8; --shadow: 0 1px 2px rgba(24,26,23,.08), 0 10px 26px rgba(14,75,60,.10); }
+:root[data-paper="blush"] { --bg: #F4EBE6; --surface: #FFFAF6; --ink: #231615; --muted: #6E5754; --line: #E3CFC6; --accent: #6B1D2E; --accent-ink: #FBF1E8; --accent-soft: #EFD8D8; --gold: #B07A3C; --sel: #EBCFA8; }
+:root[data-paper="sage"] { --bg: #EAEFE7; --surface: #F8FBF5; --ink: #14201A; --muted: #55635A; --line: #CBD8C8; --accent: #0B5A45; --accent-ink: #F2FBF4; --accent-soft: #D5E6DA; --gold: #A8863A; --sel: #D2E3B8; }
+:root[data-paper="cocoa"] { --bg: #0D1117; --surface: #161C25; --ink: #F2EBDD; --muted: #A5A08F; --line: #2A313C; --accent: #D6B36E; --accent-ink: #14110A; --accent-soft: #2A2618; --gold: #D6B36E; --sel: #3A3320; --shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 30px rgba(0,0,0,.45); }
+body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
+.brand { font-family: var(--font-ui); font-style: normal; font-weight: 900; font-size: 26px; letter-spacing: -0.03em; color: var(--accent); }
+.brand::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: 50%; background: var(--gold); vertical-align: 2px; }
+.top { border-bottom: 1px solid var(--gold-soft); }
+:root[data-paper="cocoa"] .top { border-bottom-color: var(--line); }
+.shelf-title, .rhead, .acname, .lockscr h3, .dlg h3, #dpWord { font-family: var(--font-ui); font-weight: 700; letter-spacing: -0.02em; }
+.btn.primary, .seg button[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #000)); color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 70%, #000); }
+:root[data-paper="cocoa"] .btn.primary, :root[data-paper="cocoa"] .seg button[aria-pressed="true"] { background: linear-gradient(135deg, #E3C484, #C69A4A); color: #14110A; border-color: #C69A4A; }
+.tabbar { border-top: 1px solid var(--gold-soft); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+:root[data-paper="cocoa"] .tabbar { border-top-color: var(--line); }
+.tabbar button[aria-current="page"] .tbpill { background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
+.panel, .dlg, .mybox, .cont, .ent, .drow { border-color: color-mix(in srgb, var(--gold) 28%, var(--line)); }
+.dmenu .tab { border-left-color: var(--gold); }
+.lbl { color: var(--gold); }
+:root[data-paper="cocoa"] .lbl { color: var(--accent); }
+.mybox > summary, .tmini { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -567,7 +594,7 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
-      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 11</div>
+      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 12 (luxe)</div>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
