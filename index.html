@@ -550,7 +550,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
-      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 7 (teal look)</div>
+      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 8</div>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
@@ -3577,18 +3577,21 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
       var offX = pad - (tr ? tr.x0 * vp.width : 0);
       $('pdfPageBox').style.width = Math.floor(f * vp.width + 2 * pad) + 'px';
       canvas.style.marginLeft = Math.round(offX) + 'px'; $('pdfText').style.marginLeft = Math.round(offX) + 'px';
-      var dpr = Math.min(window.devicePixelRatio || 1, 3);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      while (dpr > 1 && vp.width * vp.height * dpr * dpr > 6000000) dpr = Math.max(1, dpr - 0.5);
+      var slow = setTimeout(function () { if (pdfBusy) toast('Still drawing this page…'); }, 2500);
       canvas.width = Math.floor(vp.width * dpr); canvas.height = Math.floor(vp.height * dpr);
       canvas.style.width = Math.floor(vp.width) + 'px'; canvas.style.height = Math.floor(vp.height) + 'px';
       var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       return page.render({ canvasContext: ctx, viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise.then(function () {
-        if (settings.tint) tintCanvas(ctx, canvas.width, canvas.height);
+        clearTimeout(slow);
+        try { if (settings.tint) tintCanvas(ctx, canvas.width, canvas.height); } catch (e) {}
         if (pg !== lastPdfDrawn) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
         lastPdfDrawn = pg;
-        drawTextLayer(page, vp);
-        detectScanned(page, pg);
-      });
-    }).catch(function () { toast('That page could not be drawn.'); }).then(function () {
+        try { drawTextLayer(page, vp); } catch (e) {}
+      }, function (e) { clearTimeout(slow); throw e; });
+    }).catch(function (e) { toast('That page could not be drawn' + (e && e.message ? ': ' + String(e.message).slice(0, 60) : '.')); }).then(function () {
       pdfBusy = false;
       if (pdfAgain) { pdfAgain = false; renderPdf(); }
     });
