@@ -219,6 +219,21 @@ input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 28px
 .cardbox img { display: block; margin: 0 auto; max-width: 100%; max-height: 44vh; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); background: var(--bg); min-height: 80px; }
 .sw { width: 34px; padding: 0; min-height: 34px; border-radius: 50%; }
 .sw span { margin: 0; }
+/* Accounts */
+.duser { display: block; width: calc(100% - 30px); margin: 0 14px 6px 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-size: 14px; overflow-wrap: anywhere; }
+.drawer.inpanel .duser { display: none; }
+.duser b { color: var(--accent); }
+.acname { margin: 0; font-family: var(--font-head); font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.acrow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.acrow .n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.acrow .n small { display: block; color: var(--muted); }
+.lockscr { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: var(--bg); }
+.lockscr .card { width: min(100%, 340px); display: grid; gap: 12px; }
+.lockscr h3 { margin: 0; font-family: var(--font-head); font-size: 24px; overflow-wrap: anywhere; }
+.lockscr p { margin: 0; color: var(--muted); }
+.offrow { display: grid; gap: 6px; padding: 10px 12px; margin-bottom: 10px; border: 1px dashed var(--line); border-radius: 12px; font-size: 14px; }
+.offrow .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.offrow .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 /* Drawer */
 .top .lhs { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hamb, .dclose { flex: none; width: 44px; height: 44px; margin-left: -8px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
@@ -485,6 +500,7 @@ body.reading { overflow: hidden; }
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
+      <button class="duser" type="button" id="dUser"></button>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
@@ -510,6 +526,7 @@ body.reading { overflow: hidden; }
           <div class="dgrp">More</div>
           <button class="tab" type="button" data-panel="ai" aria-expanded="false"><b>AI helper</b><span>Ask for ideas and edits</span></button>
           <button class="tab" type="button" data-panel="backup" aria-expanded="false"><b>Backup</b><span>Save or restore everything</span></button>
+          <button class="tab" type="button" data-panel="account" aria-expanded="false"><b>Account</b><span>Username, passcode, other accounts</span></button>
         </nav>
     <section class="panel ui" id="panelWrap" hidden>
       <div data-panel="look" hidden>
@@ -800,6 +817,31 @@ body.reading { overflow: hidden; }
             <p class="note" id="rhNote" style="margin:0"></p>
             <div id="rhOut"></div>
           </div>
+        </div>
+      </div>
+
+      <div data-panel="account" hidden>
+        <div class="grid">
+          <div class="field">
+            <div class="lbl">You</div>
+            <p class="acname" id="acName"></p>
+            <input class="txt" id="acNew" placeholder="Username" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Username">
+            <div class="row"><button class="btn small primary" type="button" id="acRename">Save username</button></div>
+            <p class="note" id="acMsg" style="margin:0"></p>
+          </div>
+          <div class="field">
+            <div class="lbl">Passcode lock</div>
+            <p class="note" id="acPinNote" style="margin:0"></p>
+            <input class="txt" id="acPin" type="password" placeholder="Passcode (4 or more characters)" autocomplete="new-password" aria-label="Passcode">
+            <div class="row"><button class="btn small primary" type="button" id="acPinSet">Set passcode</button><button class="btn small" type="button" id="acPinOff">Remove passcode</button><button class="btn small" type="button" id="acLock">Lock now</button></div>
+          </div>
+          <div class="field">
+            <div class="lbl">Accounts on this phone</div>
+            <div id="acList"></div>
+            <input class="txt" id="acAdd" placeholder="Username for a new account" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="New account username">
+            <div class="row"><button class="btn small" type="button" id="acAddBtn">Add account</button></div>
+          </div>
+          <p class="note" style="margin:0">Accounts are kept on this phone only. Nothing is sent anywhere, so there is no cloud sync. Each account has its own drafts, books, Lexicon and notes. To move to a new phone, make a Backup first. The passcode keeps casual visitors out. It is not strong security, and it does not protect a backup file.</p>
         </div>
       </div>
 
@@ -1119,6 +1161,24 @@ body.reading { overflow: hidden; }
     <div class="row"><button class="btn primary" type="button" id="ndSave">Save note</button><button class="btn" type="button" id="ndDel" hidden>Remove note</button><button class="btn" type="button" id="ndNo">Cancel</button></div>
   </div>
 </div>
+<div class="dlg ui" id="welcome" hidden>
+  <div class="card" role="dialog" aria-labelledby="wlTitle">
+    <h3 id="wlTitle">Welcome to Clandestine</h3>
+    <p>Pick a username. It stays on this phone and names your account.</p>
+    <input class="txt" id="wlName" placeholder="Username" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Username">
+    <p class="note" id="wlMsg" style="margin:0"></p>
+    <div class="row"><button class="btn primary" type="button" id="wlGo">Start</button><button class="btn" type="button" id="wlSkip">Not now</button></div>
+  </div>
+</div>
+<div class="lockscr ui" id="lockScr" hidden>
+  <div class="card" role="dialog" aria-labelledby="lkTitle">
+    <h3 id="lkTitle"></h3>
+    <p>Enter your passcode.</p>
+    <input class="txt" id="lkPin" type="password" placeholder="Passcode" autocomplete="current-password" aria-label="Passcode">
+    <p class="note" id="lkMsg" style="margin:0"></p>
+    <div class="row"><button class="btn primary" type="button" id="lkGo">Unlock</button><button class="btn" type="button" id="lkForgot">Forgot it</button></div>
+  </div>
+</div>
 <div class="dlg ui" id="dlg" hidden>
   <div class="card" role="alertdialog" aria-labelledby="dlgTitle">
     <h3 id="dlgTitle"></h3>
@@ -1132,14 +1192,30 @@ body.reading { overflow: hidden; }
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  /* ---------- Accounts live on this phone. Each one keeps its own data under its own key prefix. ---------- */
+  var PROF = (function () {
+    var d = null;
+    try { d = JSON.parse(window.localStorage.getItem('clandestine:profiles:v1') || 'null'); } catch (e) {}
+    if (!d || !Array.isArray(d.list) || !d.list.length) d = { list: [{ id: 'main', name: '', pin: null, created: Date.now() }], active: 'main', asked: false };
+    if (!d.list.some(function (x) { return x.id === d.active; })) d.active = d.list[0].id;
+    return d;
+  })();
+  var ME = PROF.list.filter(function (x) { return x.id === PROF.active; })[0];
+  var PFX = ME.id === 'main' ? '' : 'p:' + ME.id + ':';
+  var GLOBAL_KEY = /^clandestine:(profiles|dict:|offdict|rhy)/;
+  function pk(k) { return PFX && k.indexOf('clandestine:') === 0 && !GLOBAL_KEY.test(k) ? PFX + k : k; }
+  function saveProf() { try { window.localStorage.setItem('clandestine:profiles:v1', JSON.stringify(PROF)); } catch (e) {} }
+  var DB_NAME = ME.id === 'main' ? 'clandestine' : 'clandestine-u-' + ME.id;
+  var OFF_KEY = 'clandestine:offdict:v1', offChunk = { l: '', d: null }, offUIs = [], offBusy = false, offInfo = null;
+  try { offInfo = JSON.parse(window.localStorage.getItem(OFF_KEY) || 'null'); } catch (e) {}
   var root = document.documentElement;
   var KEY_DRAFT = 'clandestine:draft:v1';
   var KEY_SET = 'clandestine:settings:v1';
   var KEY_MODE = 'clandestine:mode:v1';
   var FONT_URL = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap';
 
-  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsGet(k) { try { return window.localStorage.getItem(pk(k)); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(pk(k), v); return true; } catch (e) { return false; } }
 
   var titleEl = $('title'), bodyEl = $('body'), savedEl = $('saved'), appEl = $('app');
   var rendition = null, pdfDoc = null; // declared early, used by theme changes
@@ -2555,7 +2631,7 @@ body.reading { overflow: hidden; }
     if (dbPromise) return dbPromise;
     dbPromise = new Promise(function (res, rej) {
       if (!window.indexedDB) { rej(new Error('no idb')); return; }
-      var r = window.indexedDB.open('clandestine', 2);
+      var r = window.indexedDB.open(DB_NAME, 2);
       r.onupgradeneeded = function () {
         var db = r.result;
         ['books', 'lib', 'meta'].forEach(function (n) { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n); });
@@ -2784,7 +2860,7 @@ body.reading { overflow: hidden; }
   $('dlgOk').addEventListener('click', function () { var a = dlgAction; $('dlg').hidden = true; dlgAction = null; if (a) a(); });
   function removeBook(id) {
     delete books[id];
-    ['pos', 'notes', 'sent', 'hl', 'bm', 'loc'].forEach(function (k) { try { window.localStorage.removeItem('clandestine:' + k + ':' + id); } catch (e) {} });
+    ['pos', 'notes', 'sent', 'hl', 'bm', 'loc'].forEach(function (k) { try { window.localStorage.removeItem(pk('clandestine:' + k + ':' + id)); } catch (e) {} });
     libDel(id).then(renderShelf); renderShelf();
     toast('Removed.');
   }
@@ -3311,7 +3387,16 @@ body.reading { overflow: hidden; }
       }).catch(function () {});
       buildPdfToc(doc);
       pdfTrim = null; ocrCache = {}; ocrBusy = false; pdfScanned = false; ocrPill('');
-      return pdfDetectTrim(doc).catch(function () { return null; }).then(function (t) { if (pdfDoc === doc) { pdfTrim = t; renderPdf(); } });
+      renderPdf();
+      // Margin trimming runs in the background so a heavy PDF can never hold up opening the page.
+      if (settings.trim !== false) {
+        setTimeout(function () {
+          if (pdfDoc !== doc) return;
+          Promise.race([pdfDetectTrim(doc), new Promise(function (r) { setTimeout(function () { r(null); }, 8000); })])
+            .catch(function () { return null; })
+            .then(function (t) { if (pdfDoc === doc && t) { pdfTrim = t; renderPdf(); } });
+        }, 700);
+      }
     });
   }
   var pdfTrim = null;
@@ -3728,6 +3813,12 @@ body.reading { overflow: hidden; }
   }
   function lookupWord(w) {
     if (dictCache[w]) return Promise.resolve(dictCache[w]);
+    var off = function () { return offDictLookup(w); };
+    if (navigator.onLine === false) return off().then(function (r) { if (r) return r; throw new Error('net'); });
+    return lookupOnline(w).then(function (rec) { return rec || off(); }, function (e) { return off().then(function (r) { if (r) return r; throw e; }); });
+  }
+  function lookupOnline(w) {
+    if (dictCache[w]) return Promise.resolve(dictCache[w]);
     if (dictMiss[w]) return Promise.resolve(null);
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 9000);
@@ -3826,6 +3917,7 @@ body.reading { overflow: hidden; }
   var LEX_KEY = 'clandestine:lexicon:v1', lexicon = jget(LEX_KEY, []), lexHosts = [];
   if (!Array.isArray(lexicon)) lexicon = [];
   function buildLexHost(host) {
+    if (typeof offBuildUI === 'function') offBuildUI(host);
     var lk = mk('div', 'lkbar'), li = mk('input', 'txt'), lg = mk('button', 'btn small primary', 'Look up'), lres = mk('div', 'lkres');
     li.type = 'search'; li.placeholder = 'Look up any word'; li.setAttribute('aria-label', 'Look up any word'); li.autocomplete = 'off'; li.autocapitalize = 'none'; li.spellcheck = false; lg.type = 'button';
     lk.appendChild(li); lk.appendChild(lg); host.appendChild(lk); host.appendChild(lres);
@@ -4146,13 +4238,14 @@ body.reading { overflow: hidden; }
     var data = {};
     try {
       for (var i = 0; i < window.localStorage.length; i++) {
-        var k = window.localStorage.key(i);
-        if (k.indexOf('clandestine:') !== 0 || BK_SKIP.test(k)) continue;
+        var rk = window.localStorage.key(i), k = rk;
+        if (PFX) { if (rk.indexOf(PFX + 'clandestine:') !== 0) continue; k = rk.slice(PFX.length); }
+        if (k.indexOf('clandestine:') !== 0 || GLOBAL_KEY.test(k) || BK_SKIP.test(k)) continue;
         if (k === 'clandestine:ai:v1' && !bkAi) continue;
-        data[k] = window.localStorage.getItem(k);
+        data[k] = window.localStorage.getItem(rk);
       }
     } catch (e) {}
-    var out = { app: 'clandestine', version: 1, at: Date.now(), data: data };
+    var out = { app: 'clandestine', version: 1, at: Date.now(), user: ME.name || '', data: data };
     saveFile('clandestine-backup-' + dk() + '.json', JSON.stringify(out), 'application/json');
     lsSet(LAST_BK, String(Date.now())); renderBackup();
     toast('Backup saved. Keep the file somewhere safe, like Drive.');
@@ -4603,6 +4696,238 @@ body.reading { overflow: hidden; }
   }
   $('rhGo').addEventListener('click', runRhyme);
   $('rhWord').addEventListener('keydown', function (e) { if (e.key === 'Enter') runRhyme(); });
+
+
+  /* ================= Accounts and offline dictionary ================= */
+  function sha(txt) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function nameOk(n) { return /^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,23}$/u.test(n); }
+  function slugId(n) {
+    var base = n.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'user', id = base, i = 2;
+    while (id === 'main' || PROF.list.some(function (x) { return x.id === id; })) id = base + '-' + (i++);
+    return id;
+  }
+  function nameTaken(n, exceptId) { return PROF.list.some(function (x) { return x.id !== exceptId && x.name.toLowerCase() === n.toLowerCase(); }); }
+  function renderUser() {
+    var u = $('dUser'); u.textContent = '';
+    if (ME.name) { u.appendChild(document.createTextNode('Signed in as ')); u.appendChild(mk('b', '', ME.name)); }
+    else u.appendChild(document.createTextNode('Set your username'));
+    $('acName').textContent = ME.name || 'No username yet';
+    $('acNew').value = ME.name || '';
+    $('acPinNote').textContent = ME.pin ? 'A passcode is on. The app asks for it each time you open it.' : 'No passcode. Anyone holding this phone can open your account.';
+    $('acPinOff').hidden = !ME.pin; $('acLock').hidden = !ME.pin;
+    $('acPinSet').textContent = ME.pin ? 'Change passcode' : 'Set passcode';
+    var host = $('acList'); host.textContent = '';
+    PROF.list.forEach(function (a) {
+      var r = mk('div', 'acrow'), n = mk('div', 'n', a.name || 'Unnamed account');
+      if (a.id === ME.id) n.appendChild(mk('small', '', 'In use now')); else if (a.pin) n.appendChild(mk('small', '', 'Has a passcode'));
+      r.appendChild(n);
+      if (a.id !== ME.id) {
+        var sw = mk('button', 'btn small', 'Switch'); sw.type = 'button';
+        sw.addEventListener('click', function () { saveNow(); try { sessionStorage.removeItem('clandestine:unlocked:' + a.id); } catch (e) {} PROF.active = a.id; saveProf(); location.reload(); });
+        r.appendChild(sw);
+        if (a.id !== 'main') {
+          var del = mk('button', 'btn small danger', 'Delete'); del.type = 'button';
+          del.addEventListener('click', function () {
+            confirmDlg('Delete “' + (a.name || 'this account') + '”?', 'Its drafts, books, Lexicon, Commonplace and notes are erased from this phone. This cannot be undone. Make a Backup first if you might want them.', 'Delete', function () { wipeAccount(a.id); renderUser(); toast('Account deleted.'); });
+          });
+          r.appendChild(del);
+        }
+      }
+      host.appendChild(r);
+    });
+  }
+  function wipeAccount(id) {
+    var pre = id === 'main' ? '' : 'p:' + id + ':', del = [];
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var k = window.localStorage.key(i);
+        if (pre ? k.indexOf(pre) === 0 : (k.indexOf('clandestine:') === 0 && !GLOBAL_KEY.test(k))) del.push(k);
+      }
+      del.forEach(function (k) { window.localStorage.removeItem(k); });
+    } catch (e) {}
+    try { window.indexedDB.deleteDatabase(id === 'main' ? 'clandestine' : 'clandestine-u-' + id); } catch (e) {}
+    if (id !== 'main') PROF.list = PROF.list.filter(function (x) { return x.id !== id; });
+    else { var m = PROF.list.filter(function (x) { return x.id === 'main'; })[0]; m.pin = null; m.name = ''; PROF.asked = false; }
+    saveProf();
+  }
+  $('dUser').addEventListener('click', function () { openPanel('account'); });
+  $('acRename').addEventListener('click', function () {
+    var n = $('acNew').value.trim();
+    if (!nameOk(n)) { $('acMsg').textContent = 'Use 2 to 24 letters, numbers, spaces, dots, dashes or underscores.'; return; }
+    if (nameTaken(n, ME.id)) { $('acMsg').textContent = 'Another account already has that username.'; return; }
+    ME.name = n; PROF.asked = true; saveProf(); $('acMsg').textContent = ''; renderUser(); toast('Username saved.');
+  });
+  $('acAddBtn').addEventListener('click', function () {
+    var n = $('acAdd').value.trim();
+    if (!nameOk(n)) { toast('Use 2 to 24 letters, numbers, spaces, dots, dashes or underscores.'); return; }
+    if (nameTaken(n, '')) { toast('Another account already has that username.'); return; }
+    PROF.list.push({ id: slugId(n), name: n, pin: null, created: Date.now() }); saveProf();
+    $('acAdd').value = ''; renderUser(); toast('Account added. Tap Switch to use it.');
+  });
+  $('acPinSet').addEventListener('click', function () {
+    var v = $('acPin').value;
+    if (v.length < 4) { toast('Use at least 4 characters.'); return; }
+    var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    sha(salt + v).then(function (h) { ME.pin = { salt: salt, hash: h }; saveProf(); try { sessionStorage.setItem('clandestine:unlocked:' + ME.id, '1'); } catch (e) {} $('acPin').value = ''; renderUser(); toast('Passcode set.'); }).catch(function () { toast('This browser cannot set a passcode here.'); });
+  });
+  $('acPinOff').addEventListener('click', function () { ME.pin = null; saveProf(); renderUser(); toast('Passcode removed.'); });
+  $('acLock').addEventListener('click', function () { try { sessionStorage.removeItem('clandestine:unlocked:' + ME.id); } catch (e) {} showLock(); closeDrawer(); });
+  function showLock() {
+    $('lkTitle').textContent = ME.name ? 'Welcome back, ' + ME.name : 'Locked'; $('lkPin').value = ''; $('lkMsg').textContent = '';
+    $('lockScr').hidden = false; $('app').inert = true; $('rdr').inert = true;
+    setTimeout(function () { try { $('lkPin').focus(); } catch (e) {} }, 80);
+  }
+  function unlockTry() {
+    var v = $('lkPin').value; if (!v || !ME.pin) return;
+    sha(ME.pin.salt + v).then(function (h) {
+      if (h === ME.pin.hash) { try { sessionStorage.setItem('clandestine:unlocked:' + ME.id, '1'); } catch (e) {} $('lockScr').hidden = true; $('app').inert = false; $('rdr').inert = false; maybeWelcome(); }
+      else { $('lkMsg').textContent = 'That is not the passcode.'; $('lkPin').value = ''; }
+    });
+  }
+  $('lkGo').addEventListener('click', unlockTry);
+  $('lkPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlockTry(); });
+  $('lkForgot').addEventListener('click', function () {
+    confirmDlg('Erase this account?', 'There is no way to recover a forgotten passcode. You can erase this account from the phone and start fresh. Restoring a Backup file later brings your writing back.', 'Erase it', function () {
+      var id = ME.id; wipeAccount(id); if (id !== 'main') PROF.active = 'main'; saveProf(); location.reload();
+    });
+  });
+  function maybeWelcome() {
+    if (PROF.asked || ME.name) { return; }
+    $('welcome').hidden = false; setTimeout(function () { try { $('wlName').focus(); } catch (e) {} }, 120);
+  }
+  $('wlGo').addEventListener('click', function () {
+    var n = $('wlName').value.trim();
+    if (!nameOk(n)) { $('wlMsg').textContent = 'Use 2 to 24 letters, numbers, spaces, dots, dashes or underscores.'; return; }
+    if (nameTaken(n, ME.id)) { $('wlMsg').textContent = 'That username is taken.'; return; }
+    ME.name = n; PROF.asked = true; saveProf(); $('welcome').hidden = true; renderUser(); toast('Welcome, ' + n + '.');
+  });
+  $('wlName').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('wlGo').click(); });
+  $('wlSkip').addEventListener('click', function () { PROF.asked = true; saveProf(); $('welcome').hidden = true; });
+  renderUser();
+  (function () {
+    var open = true; try { open = !ME.pin || sessionStorage.getItem('clandestine:unlocked:' + ME.id) === '1'; } catch (e) {}
+    if (!open) showLock(); else setTimeout(maybeWelcome, 700);
+  })();
+
+  /* --- offline dictionary (Webster 1913, downloaded once onto the phone) --- */
+  var OFF_URLS = ['https://raw.githubusercontent.com/matthewreagan/WebstersEnglishDictionary/master/dictionary_compact.json', 'https://cdn.jsdelivr.net/gh/matthewreagan/WebstersEnglishDictionary@master/dictionary_compact.json'];
+  function offDb() {
+    return new Promise(function (res, rej) {
+      var r = window.indexedDB.open('clandestine-dict', 1);
+      r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('w')) r.result.createObjectStore('w'); };
+      r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+    });
+  }
+  function offGet(letter) {
+    if (offChunk.l === letter && offChunk.d) return Promise.resolve(offChunk.d);
+    return offDb().then(function (db) {
+      return new Promise(function (res) {
+        var q = db.transaction('w', 'readonly').objectStore('w').get(letter);
+        q.onsuccess = function () { offChunk = { l: letter, d: q.result || null }; res(q.result || null); }; q.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+  function offStems(w) {
+    var out = [w], add = function (x) { if (x && x.length > 1 && out.indexOf(x) < 0) out.push(x); };
+    if (/ies$/.test(w)) add(w.slice(0, -3) + 'y');
+    if (/(es|ed)$/.test(w)) add(w.slice(0, -2));
+    if (/(s|d)$/.test(w)) add(w.slice(0, -1));
+    if (/ing$/.test(w)) { add(w.slice(0, -3)); add(w.slice(0, -3) + 'e'); if (/(.)\1ing$/.test(w)) add(w.slice(0, -4)); }
+    if (/ed$/.test(w) && /(.)\1ed$/.test(w)) add(w.slice(0, -3));
+    if (/ly$/.test(w)) add(w.slice(0, -2));
+    if (/(er|est)$/.test(w)) { add(w.replace(/(er|est)$/, '')); add(w.replace(/(er|est)$/, 'e')); }
+    return out;
+  }
+  var POS = { n: 'noun', v: 'verb', a: 'adjective', adj: 'adjective', adv: 'adverb', prep: 'preposition', conj: 'conjunction', interj: 'interjection', pron: 'pronoun', imp: 'verb', pl: 'noun' };
+  function offRecord(word, text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim(), pos = '';
+    var m = /^(?:\([^)]*\)\s*)?(n|v|a|adj|adv|prep|conj|interj|pron|imp|pl|p\. ?p|v\. ?[ti])\.\s*(.*)$/i.exec(t);
+    if (m) { pos = POS[m[1].toLowerCase().replace(/\W/g, '')] || m[1]; t = m[2]; }
+    if (t.length > 420) { var cut = t.lastIndexOf('. ', 420); t = t.slice(0, cut > 120 ? cut + 1 : 420) + (cut > 120 ? '' : '…'); }
+    return { w: word, ph: '', audio: '', off: true, meanings: [{ pos: pos, def: t, ex: '' }] };
+  }
+  function offDictLookup(w) {
+    if (!offInfo) return Promise.resolve(null);
+    var cands = offStems(w);
+    return cands.reduce(function (chain, c) {
+      return chain.then(function (found) {
+        if (found) return found;
+        var L = c.charAt(0); if (!/[a-z]/.test(L)) L = '#';
+        return offGet(L).then(function (d) { return d && typeof d[c] === 'string' ? offRecord(c, d[c]) : null; });
+      });
+    }, Promise.resolve(null));
+  }
+  function offStatus() {
+    return offInfo ? 'Offline dictionary ready: ' + offInfo.count.toLocaleString() + ' words (Webster 1913). It works with no internet.' : 'Offline dictionary: not installed. Download it once, about 25 MB, then long-press any word with no internet.';
+  }
+  function offRefresh(progress) {
+    offUIs.forEach(function (u) {
+      u.txt.textContent = progress != null ? progress.text : offStatus();
+      u.bar.hidden = progress == null || progress.pct == null; if (progress && progress.pct != null) u.fill.style.width = Math.round(progress.pct) + '%';
+      u.go.hidden = !!offInfo || offBusy; u.rm.hidden = !offInfo || offBusy;
+    });
+  }
+  function offInstall() {
+    if (offBusy) return; offBusy = true; offRefresh({ text: 'Starting the download…', pct: 0 });
+    function tryUrl(i) {
+      if (i >= OFF_URLS.length) return Promise.reject(new Error('net'));
+      return fetch(OFF_URLS[i]).then(function (res) {
+        if (!res.ok) throw new Error('http');
+        var total = Number(res.headers.get('content-length')) || 27e6, got = 0, parts = [];
+        if (!res.body || !res.body.getReader) return res.text();
+        var rd = res.body.getReader(), dec = new TextDecoder();
+        function pump() {
+          return rd.read().then(function (r) {
+            if (r.done) { parts.push(dec.decode()); return parts.join(''); }
+            got += r.value.length; parts.push(dec.decode(r.value, { stream: true }));
+            offRefresh({ text: 'Downloading… ' + (got / 1048576).toFixed(1) + ' MB', pct: Math.min(95, got / total * 95) });
+            return pump();
+          });
+        }
+        return pump();
+      }).catch(function () { return tryUrl(i + 1); });
+    }
+    tryUrl(0).then(function (txt) {
+      offRefresh({ text: 'Saving on your phone…', pct: 96 });
+      var obj = JSON.parse(txt), groups = {}, count = 0; txt = null;
+      Object.keys(obj).forEach(function (k) {
+        var key = k.toLowerCase().trim(), L = /^[a-z]/.test(key) ? key.charAt(0) : '#', v = typeof obj[k] === 'string' ? obj[k] : String(obj[k]);
+        if (!key) return; (groups[L] = groups[L] || {});
+        groups[L][key] = groups[L][key] ? groups[L][key] + ' ' + v : v; count++;
+      });
+      obj = null;
+      return offDb().then(function (db) {
+        return new Promise(function (res, rej) {
+          var tx = db.transaction('w', 'readwrite'), st = tx.objectStore('w'); st.clear();
+          Object.keys(groups).forEach(function (L) { st.put(groups[L], L); });
+          tx.oncomplete = function () { res(count); }; tx.onerror = function () { rej(tx.error); }; tx.onabort = function () { rej(tx.error); };
+        });
+      });
+    }).then(function (count) {
+      offInfo = { at: Date.now(), count: count }; lsSet(OFF_KEY, JSON.stringify(offInfo)); offChunk = { l: '', d: null };
+      offBusy = false; offRefresh(); toast('Offline dictionary ready.');
+    }).catch(function (e) {
+      offBusy = false; offRefresh();
+      toast(e && e.message === 'net' ? 'Could not download. Check your connection and try again.' : 'Could not save the dictionary. Your phone may be out of space.');
+    });
+  }
+  function offRemove() {
+    offInfo = null; try { window.localStorage.removeItem(OFF_KEY); } catch (e) {} offChunk = { l: '', d: null };
+    offDb().then(function (db) { db.transaction('w', 'readwrite').objectStore('w').clear(); }).catch(function () {});
+    offRefresh(); toast('Offline dictionary removed.');
+  }
+  function offBuildUI(host) {
+    var row = mk('div', 'offrow'), txt = mk('div', ''), bar = mk('div', 'bar'), fill = document.createElement('i'), act = mk('div', 'row');
+    var go = mk('button', 'btn small primary', 'Download'), rm = mk('button', 'btn small', 'Remove');
+    go.type = 'button'; rm.type = 'button'; bar.appendChild(fill); bar.hidden = true; act.appendChild(go); act.appendChild(rm);
+    row.appendChild(txt); row.appendChild(bar); row.appendChild(act); host.appendChild(row);
+    go.addEventListener('click', offInstall); rm.addEventListener('click', offRemove);
+    offUIs.push({ txt: txt, bar: bar, fill: fill, go: go, rm: rm }); offRefresh();
+  }
 
   /* ---------- Start ---------- */
   applySettings(false);
