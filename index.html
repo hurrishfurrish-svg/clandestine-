@@ -514,6 +514,32 @@ body.reading { overflow: hidden; }
 button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 ::selection { background: var(--sel); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* ---- v7 bolder look ---- */
+:root { --bg: #F2EEE4; --surface: #FFFDF8; --ink: #1F2622; --muted: #5C6660; --line: #D6D2C2; --accent: #1F5C57; --accent-ink: #FFFFFF; --accent-soft: #DCEAE5; --sel: #CFE3DA; }
+:root[data-paper="blush"] { --accent: #8A3F55; --accent-soft: #F1DCE0; }
+:root[data-paper="sage"] { --accent: #2F5D3A; --accent-soft: #DCE8D6; }
+:root[data-paper="cocoa"] { --bg: #151A19; --surface: #1E2523; --ink: #E7EEEA; --muted: #9DABA4; --line: #2E3834; --accent: #6FD0BF; --accent-ink: #0E1513; --accent-soft: #23403B; --sel: #2C514A; }
+.top { padding: 8px 4px 10px; border-bottom: 1px solid var(--line); }
+.brand { font-size: 28px; }
+.seg { background: var(--accent-soft); border-color: transparent; padding: 3px; }
+.seg button { font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); }
+.btn { font-weight: 500; }
+.panel { background: var(--surface); }
+.dmenu .tab { border: 1px solid var(--line); background: var(--surface); margin-bottom: 8px; box-shadow: var(--shadow); font-weight: 600; }
+.dmenu .tab::before { content: ''; position: absolute; }
+.dmenu .tab { position: relative; border-left: 5px solid var(--accent); }
+.mybox { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 0 12px; margin: 0 0 12px; }
+.mybox > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--accent); list-style: none; }
+.mybox > summary::-webkit-details-marker { display: none; }
+.mybox > summary::before { content: '+'; display: inline-block; width: 22px; font-size: 20px; }
+.mybox[open] > summary::before { content: '\2212'; }
+.mycount { color: var(--muted); font-weight: 500; font-size: 13px; }
+.mybody { display: grid; gap: 10px; padding-bottom: 12px; }
+.myrow { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+.mytxt b { font-family: var(--font-head); font-size: 19px; overflow-wrap: anywhere; }
+.mytxt .df { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -1034,7 +1060,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
   </div>
 
   <button class="lapill ui" type="button" id="laPill" hidden></button>
-  <button class="ocrpill ui" type="button" id="ocrBtn" hidden></button>
+  
   <div class="scrim" id="scrim"></div>
   <div class="rsheet" id="sheet" role="dialog" aria-label="Book tools">
     <div class="stabs" role="tablist" id="sTabs">
@@ -1123,7 +1149,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
       <div class="aarow" id="pdfOnly" hidden>
         <label class="lbl" for="rzoom">PDF zoom <output id="rzoomOut" for="rzoom"></output></label>
         <input type="range" id="rzoom" min="0.6" max="3" step="0.1">
-        <div class="row"><button class="chip" type="button" id="tintBtn" aria-pressed="true">Tint pages to my theme</button><button class="chip" type="button" id="trimBtn" aria-pressed="true">Trim blank page margins</button><button class="chip" type="button" id="ocrAutoBtn" aria-pressed="false">Auto-read scanned pages</button></div>
+        <div class="row"><button class="chip" type="button" id="tintBtn" aria-pressed="true">Tint pages to my theme</button><button class="chip" type="button" id="trimBtn" aria-pressed="true">Trim blank page margins</button></div>
       </div>
     </div>
 
@@ -1230,6 +1256,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
   function pk(k) { return PFX && k.indexOf('clandestine:') === 0 && !GLOBAL_KEY.test(k) ? PFX + k : k; }
   function saveProf() { try { window.localStorage.setItem('clandestine:profiles:v1', JSON.stringify(PROF)); } catch (e) {} }
   var DB_NAME = ME.id === 'main' ? 'clandestine' : 'clandestine-u-' + ME.id;
+  var MY_KEY = 'clandestine:mydict:v1', myDict = {}, myUIs = [];
+  try { myDict = JSON.parse(lsGet(MY_KEY) || '{}') || {}; } catch (e) { myDict = {}; }
   var OFF_KEY = 'clandestine:offdict:v1', offChunk = { l: '', d: null }, offUIs = [], offBusy = false, offInfo = null;
   try { offInfo = JSON.parse(window.localStorage.getItem(OFF_KEY) || 'null'); } catch (e) {}
   var root = document.documentElement;
@@ -1248,7 +1276,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
   var THEMES = ['oat', 'blush', 'sage', 'cocoa'];
   var FONT_KEYS = ['classic', 'modern', 'typewriter', 'clean'];
   var HEAD_SCALE = { classic: 1.45, modern: 1.25, typewriter: 1.1, clean: 1.2 };
-  var settings = { theme: null, font: 'classic', size: 19, lh: 1.7, rsize: 19, rlh: 1.6, margin: 22, justify: true, dim: 0, tint: true, trim: true, autoOcr: false, cite: 'mla', keyClicks: false, pageSound: false, sfxVol: 0.5, echo: false };
+  var settings = { theme: null, font: 'classic', size: 19, lh: 1.7, rsize: 19, rlh: 1.6, margin: 22, justify: true, dim: 0, tint: true, trimOn: false, autoOcr: false, cite: 'mla', keyClicks: false, pageSound: false, sfxVol: 0.5, echo: false };
   var legacyPaper = null;
   try { var st = JSON.parse(lsGet(KEY_SET) || '{}'); Object.assign(settings, st); legacyPaper = st.paper; } catch (e) {}
   if (!settings.theme && legacyPaper) settings.theme = legacyPaper === 'dark' ? 'cocoa' : 'oat';
@@ -2959,7 +2987,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
     try { if (rendition) rendition.destroy(); } catch (e) {}
     try { if (book) book.destroy(); } catch (e) {}
     try { if (pdfDoc) pdfDoc.destroy(); } catch (e) {}
-    rendition = null; book = null; pdfDoc = null; pdfTrim = null; ocrCache = {}; ocrBusy = false; pdfScanned = false; $('ocrBtn').hidden = true; searchTok++;
+    rendition = null; book = null; pdfDoc = null; pdfTrim = null; ocrCache = {}; ocrBusy = false; pdfScanned = false; searchTok++;
     epubCfi = null; epubHref = ''; epubLabel = ''; epubFrac = null; locReady = false; tocItems = []; tocCur = -1; quoteText = '';
     var id = bookId; bookId = null; bookKind = ''; bookTitle = '';
     $('epubHost').textContent = ''; $('epubHost').hidden = true; $('pdfWrap').hidden = true; $('pdfText').textContent = '';
@@ -3210,8 +3238,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
     $('rzoom').value = pdfZoom; $('rzoomOut').textContent = Math.round(pdfZoom * 100) + '%';
     $('justBtn').setAttribute('aria-pressed', String(!!settings.justify));
     $('tintBtn').setAttribute('aria-pressed', String(!!settings.tint));
-    $('trimBtn').setAttribute('aria-pressed', String(settings.trim !== false));
-    $('ocrAutoBtn').setAttribute('aria-pressed', String(!!settings.autoOcr));
+    $('trimBtn').setAttribute('aria-pressed', String(settings.trimOn === true));
+    
     document.querySelectorAll('[data-margin]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-margin')) === settings.margin)); });
     var marginChanged = lastMargin !== null && lastMargin !== settings.margin; lastMargin = settings.margin;
     if (rendition) applyReaderStyle(!!reflow || marginChanged);
@@ -3225,9 +3253,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
   $('rzoom').addEventListener('input', function (e) { pdfZoom = Number(e.target.value); $('rzoomOut').textContent = Math.round(pdfZoom * 100) + '%'; renderPdf(); });
   $('justBtn').addEventListener('click', function () { settings.justify = !settings.justify; saveAndApply(true); });
   $('tintBtn').addEventListener('click', function () { settings.tint = !settings.tint; saveAndApply(false); });
-  $('ocrAutoBtn').addEventListener('click', function () { settings.autoOcr = !settings.autoOcr; saveSettings(); readerApplyChips(); if (settings.autoOcr && pdfScanned) runOcr(); });
-  function readerApplyChips() { $('ocrAutoBtn').setAttribute('aria-pressed', String(!!settings.autoOcr)); }
-  $('trimBtn').addEventListener('click', function () { settings.trim = settings.trim === false; saveAndApply(false); });
+  function readerApplyChips() {  }
+  $('trimBtn').addEventListener('click', function () { settings.trimOn = !settings.trimOn; saveAndApply(false); });
   document.querySelectorAll('[data-margin]').forEach(function (b) {
     b.addEventListener('click', function () { settings.margin = Number(b.getAttribute('data-margin')); saveAndApply(true); });
   });
@@ -3413,7 +3440,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
       pdfTrim = null; ocrCache = {}; ocrBusy = false; pdfScanned = false; ocrPill('');
       renderPdf();
       // Margin trimming runs in the background so a heavy PDF can never hold up opening the page.
-      if (settings.trim !== false) {
+      if (settings.trimOn === true) {
         setTimeout(function () {
           if (pdfDoc !== doc) return;
           Promise.race([pdfDetectTrim(doc), new Promise(function (r) { setTimeout(function () { r(null); }, 8000); })])
@@ -3490,19 +3517,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
     if (window.Tesseract) return Promise.resolve();
     return loadScript(OCR_LIBS[0]).catch(function () { return loadScript(OCR_LIBS[1]); }).then(function () { if (!window.Tesseract) throw new Error('ocr'); });
   }
-  function ocrPill(text, busy) {
-    var b = $('ocrBtn'); b.hidden = !text || !readerOpen || bookKind !== 'pdf';
-    b.textContent = text || ''; b.disabled = !!busy;
-  }
-  function detectScanned(page, pg) {
-    page.getTextContent().then(function (tc) {
-      if (pg !== pdfPage || !pdfDoc) return;
-      var has = tc.items.some(function (i) { return i.str && i.str.trim(); });
-      pdfScanned = !has && !ocrCache[pg];
-      if (pdfScanned && !ocrBusy) { ocrPill('Scanned page. Tap to make its words tappable', false); if (settings.autoOcr) runOcr(); }
-      else if (!ocrBusy) ocrPill('');
-    }).catch(function () {});
-  }
+  function ocrPill() {}
+  function detectScanned() {}
   function applyOcr(res) {
     var tl = $('pdfText'), tw = tl.offsetWidth || parseFloat(tl.style.width) || 0; if (!tw || !res) return;
     var k = tw / res.w; tl.textContent = '';
@@ -3516,6 +3532,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
     tl.appendChild(frag);
   }
   function runOcr() {
+    return;
     if (!pdfDoc || ocrBusy) return;
     var pn = pdfPage, doc = pdfDoc;
     if (ocrCache[pn]) { applyOcr(ocrCache[pn]); ocrPill(''); return; }
@@ -3544,7 +3561,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
       ocrPill(e && e.message === 'ocr' || /Could not load/.test(String(e && e.message)) ? 'Could not load the reader. Check your connection and tap to retry' : 'That page could not be read. Tap to retry', false);
     });
   }
-  $('ocrBtn').addEventListener('click', runOcr);
+  
   function renderPdf() {
     if (!pdfDoc) return;
     if (pdfBusy) { pdfAgain = true; return; }
@@ -3553,7 +3570,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
     doc.getPage(pg).then(function (page) {
       var wrap = $('pdfWrap'), canvas = $('pdfCanvas');
       wrap.classList.toggle('zoomed', pdfZoom > 1.05);
-      var pad = 14, tr = settings.trim !== false ? pdfTrim : null, f = tr ? tr.x1 - tr.x0 : 1;
+      var pad = 14, tr = settings.trimOn === true ? pdfTrim : null, f = tr ? tr.x1 - tr.x0 : 1;
       var avail = Math.max(200, wrap.clientWidth - 2 * pad);
       var v1 = page.getViewport({ scale: 1 });
       var vp = page.getViewport({ scale: avail / (f * v1.width) * pdfZoom });
@@ -3836,6 +3853,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
     return { w: w, ph: ph.slice(0, 60), audio: audio, meanings: meanings };
   }
   function lookupWord(w) {
+    var mine = myLookup(w); if (mine) return Promise.resolve(mine);
     if (dictCache[w]) return Promise.resolve(dictCache[w]);
     var off = function () { return offDictLookup(w); };
     if (navigator.onLine === false) return off().then(function (r) { if (r) return r; throw new Error('net'); });
@@ -3942,6 +3960,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
   if (!Array.isArray(lexicon)) lexicon = [];
   function buildLexHost(host) {
     if (typeof offBuildUI === 'function') offBuildUI(host);
+    myBuildUI(host);
     var lk = mk('div', 'lkbar'), li = mk('input', 'txt'), lg = mk('button', 'btn small primary', 'Look up'), lres = mk('div', 'lkres');
     li.type = 'search'; li.placeholder = 'Look up any word'; li.setAttribute('aria-label', 'Look up any word'); li.autocomplete = 'off'; li.autocapitalize = 'none'; li.spellcheck = false; lg.type = 'button';
     lk.appendChild(li); lk.appendChild(lg); host.appendChild(lk); host.appendChild(lres);
@@ -4951,6 +4970,93 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
     row.appendChild(txt); row.appendChild(bar); row.appendChild(act); host.appendChild(row);
     go.addEventListener('click', offInstall); rm.addEventListener('click', offRemove);
     offUIs.push({ txt: txt, bar: bar, fill: fill, go: go, rm: rm }); offRefresh();
+  }
+
+
+  /* ---------- My dictionary: your own words, stored on the phone, searchable offline ---------- */
+  function mySave() { lsSet(MY_KEY, JSON.stringify(myDict)); myRefresh(); }
+  function myLookup(w) {
+    if (!w) return null;
+    var k = String(w).toLowerCase(), cands = [k];
+    try { if (typeof offStems === 'function') cands = cands.concat(offStems(k)); } catch (e) {}
+    for (var i = 0; i < cands.length; i++) { if (Object.prototype.hasOwnProperty.call(myDict, cands[i])) return { w: cands[i], ph: '', audio: '', off: true, meanings: [{ pos: 'my word', def: myDict[cands[i]], ex: '' }] }; }
+    return null;
+  }
+  function myParse(text) {
+    var out = {}, t = String(text || '').trim(), n = 0;
+    if (!t) return { out: out, n: 0 };
+    if (t.charAt(0) === '{' || t.charAt(0) === '[') {
+      try {
+        var j = JSON.parse(t);
+        if (Array.isArray(j)) j.forEach(function (r) { var w = r && (r.word || r.w || r.term), d = r && (r.meaning || r.def || r.definition || r.m); if (w && d) { out[String(w).trim().toLowerCase()] = String(d).trim(); n++; } });
+        else Object.keys(j).forEach(function (w) { if (typeof j[w] === 'string' && j[w].trim()) { out[w.trim().toLowerCase()] = j[w].trim(); n++; } });
+        return { out: out, n: n };
+      } catch (e) {}
+    }
+    t.split(/\r?\n/).forEach(function (line) {
+      var m = /^\s*"?([^\t,:;=|"–—]+?)"?\s*(?:\t|\s-\s|\s–\s|\s—\s|,|:|;|=|\|)\s*(.+?)\s*$/.exec(line);
+      if (m && m[1].trim() && m[2].trim()) { out[m[1].trim().toLowerCase()] = m[2].replace(/^"|"$/g, '').trim(); n++; }
+    });
+    return { out: out, n: n };
+  }
+  function myRefresh() { myUIs.forEach(function (u) { u.render(); }); }
+  function myBuildUI(host) {
+    var box = mk('details', 'mybox'), sum = mk('summary', '', 'My dictionary'), cnt = mk('span', 'mycount', ''), body = mk('div', 'mybody');
+    sum.appendChild(cnt); box.appendChild(sum); box.appendChild(body);
+    var note = mk('p', 'note', 'Add your own words and meanings. They are saved on this phone, work offline, and show up first when you look a word up.');
+    var w = mk('input', 'txt'), d = mk('textarea', 'cpta'), add = mk('button', 'btn small primary', 'Save word'), row = mk('div', 'row');
+    w.placeholder = 'Word'; w.setAttribute('aria-label', 'Word'); w.autocomplete = 'off'; w.autocapitalize = 'none'; w.spellcheck = false;
+    d.placeholder = 'Your meaning'; d.setAttribute('aria-label', 'Your meaning');
+    add.type = 'button';
+    var imp = mk('button', 'btn small', 'Import file'), exp = mk('button', 'btn small', 'Export'), file = document.createElement('input');
+    imp.type = 'button'; exp.type = 'button'; file.type = 'file'; file.accept = '.txt,.csv,.json,.tsv,text/plain'; file.hidden = true;
+    row.appendChild(add); row.appendChild(imp); row.appendChild(exp);
+    var q = mk('input', 'txt'), list = mk('div', 'mylist');
+    q.type = 'search'; q.placeholder = 'Search my words'; q.setAttribute('aria-label', 'Search my words'); q.autocomplete = 'off';
+    [note, w, d, row, file, q, list].forEach(function (e) { body.appendChild(e); });
+    function render() {
+      var keys = Object.keys(myDict).sort(), f = q.value.trim().toLowerCase();
+      cnt.textContent = keys.length ? '\u00a0\u00a0' + keys.length + (keys.length === 1 ? ' word' : ' words') : '';
+      if (f) keys = keys.filter(function (k) { return k.indexOf(f) === 0 || k.indexOf(f) > 0 || myDict[k].toLowerCase().indexOf(f) >= 0; });
+      list.textContent = '';
+      if (!keys.length) { list.appendChild(mk('div', 'df', Object.keys(myDict).length ? 'No match in your words.' : 'No words yet. Add one above or import a file.')); return; }
+      keys.slice(0, 80).forEach(function (k) {
+        var r = mk('div', 'myrow'), t = mk('div', 'mytxt'), del = mk('button', 'btn small danger', 'Delete');
+        t.appendChild(mk('b', '', k)); t.appendChild(mk('div', 'df', myDict[k]));
+        del.type = 'button'; del.addEventListener('click', function () { delete myDict[k]; mySave(); });
+        var ed = mk('button', 'btn small', 'Edit'); ed.type = 'button';
+        ed.addEventListener('click', function () { w.value = k; d.value = myDict[k]; box.open = true; d.focus(); });
+        var a = mk('div', 'row'); a.appendChild(ed); a.appendChild(del);
+        r.appendChild(t); r.appendChild(a); list.appendChild(r);
+      });
+      if (keys.length > 80) list.appendChild(mk('div', 'df', 'Showing 80 of ' + keys.length + '. Type to narrow it down.'));
+    }
+    add.addEventListener('click', function () {
+      var k = w.value.trim().toLowerCase(), m = d.value.trim();
+      if (!k || !m) { toast('Type a word and its meaning.'); return; }
+      myDict[k] = m; w.value = ''; d.value = ''; mySave(); toast('Saved “' + k + '”.');
+    });
+    q.addEventListener('input', render);
+    imp.addEventListener('click', function () { file.click(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        var r = myParse(fr.result);
+        if (!r.n) { toast('No words found. Use one “word - meaning” per line.'); return; }
+        Object.keys(r.out).forEach(function (k) { myDict[k] = r.out[k]; });
+        mySave(); toast('Added ' + r.n + ' words.');
+      };
+      fr.readAsText(f); file.value = '';
+    });
+    exp.addEventListener('click', function () {
+      var keys = Object.keys(myDict).sort();
+      if (!keys.length) { toast('Nothing to export yet.'); return; }
+      var txt = keys.map(function (k) { return k + ' - ' + myDict[k].replace(/\s+/g, ' '); }).join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'my-dictionary.txt';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+    host.appendChild(box); myUIs.push({ render: render }); render();
   }
 
   /* ---------- Start ---------- */
