@@ -391,7 +391,9 @@ body.reading { overflow: hidden; }
 .rstage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--bg); }
 #epubHost { position: absolute; top: 14px; bottom: 2px; left: var(--rm); right: var(--rm); }
 #pdfWrap { position: absolute; inset: 0; overflow: auto; background: var(--bg); -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
-#pdfRow { display: flex; justify-content: center; width: max-content; min-width: 100%; }
+#pdfRow { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0 24px; width: max-content; min-width: 100%; }
+.pdfpg { position: relative; flex: none; overflow: hidden; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); border-radius: 2px; }
+.pdfpg canvas { display: block; width: 100%; height: 100%; }
 #pdfPageBox { position: relative; overflow: hidden; flex: none; }
 #pdfCanvas { display: block; }
 .textLayer { position: absolute; left: 0; top: 0; overflow: hidden; line-height: 1; z-index: 2; text-size-adjust: none; -webkit-text-size-adjust: none; }
@@ -545,7 +547,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:fo
 html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: manipulation; overscroll-behavior: none; }
 * { -webkit-tap-highlight-color: transparent; }
 body { -webkit-user-select: none; user-select: none; }
-textarea, input, [contenteditable], #editor, .edwrap, .df, .dp-def, .dp-ex, .suggest, .spark, .q, .lkres, .mytxt, #pdfText, #pdfText span, .selectable { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+textarea, input, [contenteditable], #editor, .edwrap, .df, .dp-def, .dp-ex, .suggest, .spark, .q, .lkres, .mytxt, .textLayer, .textLayer span, .selectable { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 button, a, summary, .tab, .chip, .cont, .drow, .ent, .tbpill { -webkit-user-select: none; user-select: none; }
 button, .tab, .chip, .cont, .drow, .tabbar button, .shelf-grid > * { transition: transform .12s ease, background-color .18s ease, border-color .18s ease, opacity .18s ease; }
 button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:active { transform: scale(.96); opacity: .88; }
@@ -565,7 +567,7 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
-      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 10</div>
+      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 11</div>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
@@ -1034,7 +1036,7 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
   <div class="rstage" id="rstage">
     <div id="epubHost" hidden></div>
     <div id="pdfWrap" hidden>
-      <div id="pdfRow"><div id="pdfPageBox"><canvas id="pdfCanvas"></canvas><div class="textLayer" id="pdfText"></div></div></div>
+      <div id="pdfRow"></div>
     </div>
     <div class="dimmer" id="dimmer"></div>
     <div class="rloading" id="rLoading" hidden>Opening…</div>
@@ -3005,7 +3007,7 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
     rendition = null; book = null; pdfDoc = null; pdfTrim = null; ocrCache = {}; ocrBusy = false; pdfScanned = false; searchTok++;
     epubCfi = null; epubHref = ''; epubLabel = ''; epubFrac = null; locReady = false; tocItems = []; tocCur = -1; quoteText = '';
     var id = bookId; bookId = null; bookKind = ''; bookTitle = '';
-    $('epubHost').textContent = ''; $('epubHost').hidden = true; $('pdfWrap').hidden = true; $('pdfText').textContent = '';
+    $('epubHost').textContent = ''; $('epubHost').hidden = true; $('pdfWrap').hidden = true; $('pdfRow').textContent = ''; pdfBoxes = []; pdfBuiltFor = ''; try { if (pdfObs) pdfObs.disconnect(); } catch (e) {}
     $('rdr').hidden = true; document.body.classList.remove('reading');
     $('rdr').classList.remove('chrome', 'sheetopen', 'aa'); $('selBar').hidden = true;
     $('tocList').textContent = ''; $('marksList').textContent = ''; $('sRes').textContent = ''; $('sStat').textContent = '';
@@ -3055,8 +3057,8 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
   $('rSearchBtn').addEventListener('click', function () { openSheet('search'); });
 
   /* ---------- Turning pages ---------- */
-  function goPrev() { touchAct(); if (settings.pageSound) pageSound(); if (bookKind === 'epub' && rendition) rendition.prev(); else if (bookKind === 'pdf') goPdf(pdfPage - 1); }
-  function goNext() { touchAct(); addStat('pg', 1); if (settings.pageSound) pageSound(); if (bookKind === 'epub' && rendition) rendition.next(); else if (bookKind === 'pdf') goPdf(pdfPage + 1); }
+  function goPrev() { touchAct(); if (settings.pageSound) pageSound(); if (bookKind === 'epub' && rendition) rendition.prev(); else if (bookKind === 'pdf') pdfScrollBy(-1); }
+  function goNext() { touchAct(); addStat('pg', 1); if (settings.pageSound) pageSound(); if (bookKind === 'epub' && rendition) rendition.next(); else if (bookKind === 'pdf') pdfScrollBy(1); }
   var lastGesture = 0;
   function tapAt(frac) {
     if (Date.now() - lastGesture < 350) return;
@@ -3516,13 +3518,12 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
     }
     ctx.restore();
   }
-  function drawTextLayer(page, vp) {
-    var tl = $('pdfText'); tl.textContent = '';
+  function drawTextLayer(page, vp, tl) {
+    tl.textContent = '';
     tl.style.width = Math.floor(vp.width) + 'px'; tl.style.height = Math.floor(vp.height) + 'px';
     var lib = pdfjs();
     if (!lib || typeof lib.renderTextLayer !== 'function') return;
     try { lib.renderTextLayer({ textContentSource: page.streamTextContent(), container: tl, viewport: vp, textDivs: [] }); } catch (e) {}
-    if (ocrCache[pdfPage]) applyOcr(ocrCache[pdfPage]);
   }
 
   /* ---------- Scanned PDFs: read the page with OCR (Tesseract.js) ---------- */
@@ -3577,51 +3578,122 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
     });
   }
   
+  /* ---------- PDF: one continuous column; only the pages near the screen are drawn ---------- */
+  var pdfBoxes = [], pdfObs = null, pdfRendered = {}, pdfBuiltFor = '', pdfScale = 1, pdfScrollRaf = 0, pdfSaveT = null;
+  function pdfLayoutKey() {
+    return pdfDoc ? [pdfDoc.numPages, $('pdfWrap').clientWidth, pdfZoom, settings.tint ? 1 : 0, settings.theme || ''].join(':') : '';
+  }
   function renderPdf() {
     if (!pdfDoc) return;
+    var wrap = $('pdfWrap'), doc = pdfDoc;
+    if (!wrap.clientWidth) return;
+    var key = pdfLayoutKey();
+    wrap.classList.toggle('zoomed', pdfZoom > 1.05);
+    if (key === pdfBuiltFor && pdfBoxes.length) return;
     if (pdfBusy) { pdfAgain = true; return; }
-    pdfBusy = true;
-    var doc = pdfDoc, pg = pdfPage;
-    doc.getPage(pg).then(function (page) {
-      var wrap = $('pdfWrap'), canvas = $('pdfCanvas');
-      wrap.classList.toggle('zoomed', pdfZoom > 1.05);
-      var pad = 14, tr = settings.trimOn === true ? pdfTrim : null, f = tr ? tr.x1 - tr.x0 : 1;
-      var avail = Math.max(200, wrap.clientWidth - 2 * pad);
-      var v1 = page.getViewport({ scale: 1 });
-      var vp = page.getViewport({ scale: avail / (f * v1.width) * pdfZoom });
-      var offX = pad - (tr ? tr.x0 * vp.width : 0);
-      $('pdfPageBox').style.width = Math.floor(f * vp.width + 2 * pad) + 'px';
-      canvas.style.marginLeft = Math.round(offX) + 'px'; $('pdfText').style.marginLeft = Math.round(offX) + 'px';
+    pdfBusy = true; pdfBuiltFor = key;
+    var keep = pdfPage;
+    doc.getPage(1).then(function (p1) {
+      if (doc !== pdfDoc) return;
+      var pad = 10, avail = Math.max(200, wrap.clientWidth - 2 * pad), v1 = p1.getViewport({ scale: 1 });
+      var scale = avail / v1.width * pdfZoom, w = Math.floor(v1.width * scale), h = Math.floor(v1.height * scale);
+      var row = $('pdfRow'); row.textContent = ''; pdfBoxes = []; pdfRendered = {}; pdfScale = scale;
+      if (pdfObs) pdfObs.disconnect();
+      var frag = document.createDocumentFragment();
+      for (var i = 1; i <= doc.numPages; i++) {
+        var box = document.createElement('div'); box.className = 'pdfpg'; box.setAttribute('data-p', String(i));
+        box.style.width = w + 'px'; box.style.height = h + 'px';
+        var cv = document.createElement('canvas'), tl = document.createElement('div'); tl.className = 'textLayer';
+        box.appendChild(cv); box.appendChild(tl); frag.appendChild(box); pdfBoxes.push(box);
+      }
+      row.appendChild(frag);
+      pdfObs = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) pdfDrawPage(Number(e.target.getAttribute('data-p'))); });
+      }, { root: wrap, rootMargin: '100% 0px' });
+      pdfBoxes.forEach(function (b) { pdfObs.observe(b); });
+      pdfScrollTo(keep, false);
+      updateReader();
+    }).catch(function (e) { pdfBuiltFor = ''; toast('The PDF could not be shown' + (e && e.message ? ': ' + String(e.message).slice(0, 60) : '.')); })
+      .then(function () { pdfBusy = false; if (pdfAgain) { pdfAgain = false; renderPdf(); } });
+  }
+  function pdfDrawPage(n) {
+    var doc = pdfDoc, box = pdfBoxes[n - 1];
+    if (!doc || !box || pdfRendered[n]) return;
+    pdfRendered[n] = 'busy';
+    var token = pdfBuiltFor;
+    doc.getPage(n).then(function (page) {
+      if (doc !== pdfDoc || token !== pdfBuiltFor) return;
+      var vp = page.getViewport({ scale: pdfScale }), wrap = $('pdfWrap');
+      var nh = Math.floor(vp.height), dh = nh - box.offsetHeight;
+      if (Math.abs(dh) > 1) {
+        var above = box.getBoundingClientRect().top < wrap.getBoundingClientRect().top;
+        box.style.height = nh + 'px'; if (above) wrap.scrollTop += dh;
+      }
+      var cv = box.firstChild, tl = box.lastChild;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       while (dpr > 1 && vp.width * vp.height * dpr * dpr > 6000000) dpr = Math.max(1, dpr - 0.5);
-      var slow = setTimeout(function () { if (pdfBusy) toast('Still drawing this page…'); }, 2500);
-      canvas.width = Math.floor(vp.width * dpr); canvas.height = Math.floor(vp.height * dpr);
-      canvas.style.width = Math.floor(vp.width) + 'px'; canvas.style.height = Math.floor(vp.height) + 'px';
-      var ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr);
+      var ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
       return page.render({ canvasContext: ctx, viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise.then(function () {
-        clearTimeout(slow);
-        try { if (settings.tint) tintCanvas(ctx, canvas.width, canvas.height); } catch (e) {}
-        if (pg !== lastPdfDrawn) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
-        lastPdfDrawn = pg;
-        try { drawTextLayer(page, vp); } catch (e) {}
-      }, function (e) { clearTimeout(slow); throw e; });
-    }).catch(function (e) { toast('That page could not be drawn' + (e && e.message ? ': ' + String(e.message).slice(0, 60) : '.')); }).then(function () {
-      pdfBusy = false;
-      if (pdfAgain) { pdfAgain = false; renderPdf(); }
-    });
-    savePos({ type: 'pdf', page: pdfPage, zoom: pdfZoom });
-    touchMeta({ pct: curPct() || 0 });
-    clearSel(); updateReader();
+        if (doc !== pdfDoc || token !== pdfBuiltFor) return;
+        try { if (settings.tint) tintCanvas(ctx, cv.width, cv.height); } catch (e) {}
+        try { drawTextLayer(page, vp, tl); } catch (e) {}
+        pdfRendered[n] = 'done';
+        Object.keys(pdfRendered).forEach(function (k) {
+          var kk = Number(k);
+          if (Math.abs(kk - pdfPage) > 5 && pdfRendered[k] === 'done' && pdfBoxes[kk - 1]) {
+            var b = pdfBoxes[kk - 1]; b.firstChild.width = 0; b.firstChild.height = 0; b.lastChild.textContent = ''; delete pdfRendered[k];
+          }
+        });
+      });
+    }).catch(function (e) { delete pdfRendered[n]; if (!pdfDrawErr) { pdfDrawErr = true; toast('A page could not be drawn' + (e && e.message ? ': ' + String(e.message).slice(0, 60) : '.')); } });
   }
+  var pdfDrawErr = false;
+  function pdfScrollTo(n, smooth) {
+    var wrap = $('pdfWrap'), box = pdfBoxes[n - 1]; if (!box) return;
+    var top = wrap.scrollTop + box.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 10;
+    try { wrap.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { wrap.scrollTop = Math.max(0, top); }
+  }
+  function pdfScrollBy(dir) {
+    var wrap = $('pdfWrap'); wrap.scrollBy ? wrap.scrollBy({ top: dir * wrap.clientHeight * 0.85, behavior: 'smooth' }) : (wrap.scrollTop += dir * wrap.clientHeight * 0.85);
+  }
+  function pdfWhichPage() {
+    var wrap = $('pdfWrap'); if (!pdfBoxes.length) return pdfPage;
+    var wr = wrap.getBoundingClientRect(), mark = wr.top + wr.height * 0.35, n = Math.min(Math.max(pdfPage, 1), pdfBoxes.length);
+    function rel(i) { var r = pdfBoxes[i - 1].getBoundingClientRect(); return r.top > mark ? 1 : (r.bottom < mark ? -1 : 0); }
+    var guard = 0;
+    while (guard++ < pdfBoxes.length) {
+      var d = rel(n);
+      if (d === 0) return n;
+      if (d > 0 && n > 1) n--; else if (d < 0 && n < pdfBoxes.length) n++; else return n;
+    }
+    return n;
+  }
+  (function () {
+    var w = $('pdfWrap');
+    w.addEventListener('scroll', function () {
+      if (pdfScrollRaf) return;
+      pdfScrollRaf = requestAnimationFrame(function () {
+        pdfScrollRaf = 0;
+        if (!pdfDoc || bookKind !== 'pdf') return;
+        var n = pdfWhichPage(), wp = $('pdfWrap');
+        if (wp.scrollTop + wp.clientHeight >= wp.scrollHeight - 6 && pdfBoxes.length) n = pdfBoxes.length;
+        if (n !== pdfPage) {
+          pdfPage = n; updateReader();
+          clearTimeout(pdfSaveT);
+          pdfSaveT = setTimeout(function () { savePos({ type: 'pdf', page: pdfPage, zoom: pdfZoom }); touchMeta({ pct: curPct() || 0 }); }, 700);
+        }
+      });
+    }, { passive: true });
+  })();
   var lastPdfDrawn = 0;
   function goPdf(n) {
     if (!pdfDoc) return;
     n = Math.round(Number(n));
     if (!isFinite(n)) return;
     n = Math.min(pdfDoc.numPages, Math.max(1, n));
-    if (n === pdfPage) return;
-    pdfPage = n; renderPdf();
+    pdfPage = n; pdfScrollTo(n, false); updateReader();
+    savePos({ type: 'pdf', page: pdfPage, zoom: pdfZoom });
   }
   function buildPdfToc(doc) {
     tocItems = [];
@@ -3647,7 +3719,7 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
     w.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
     w.addEventListener('touchend', function (e) {
       var t = e.changedTouches[0];
-      if (pdfZoom <= 1.05 && !String(window.getSelection()).trim()) swipe(t.clientX - x0, t.clientY - y0);
+      
     }, { passive: true });
     var lastTap = { t: 0, x: 0, y: 0 }, tapTimer = null;
     function selectWordAt(x, y) {
@@ -3657,7 +3729,7 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
         else if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(x, y); if (p) { rng = document.createRange(); rng.setStart(p.offsetNode, p.offset); } }
       } catch (e) {}
       var n = rng && rng.startContainer;
-      if (!n || n.nodeType !== 3 || !$('pdfText').contains(n)) { toast('Double-tap right on a word. If the page is a scan, it has no text to pick.'); return; }
+      if (!n || n.nodeType !== 3 || !$('pdfRow').contains(n)) { toast('Double-tap right on a word. If the page is a scan, it has no text to pick.'); return; }
       var t = n.nodeValue, i = rng.startOffset, a = i, b = i;
       function isW(c) { return /[\p{L}\p{M}'’-]/u.test(c); }
       while (a > 0 && isW(t.charAt(a - 1))) a--;
@@ -3683,7 +3755,7 @@ button:active:not(:disabled), .tab:active, .chip:active, .cont:active, .drow:act
     if (!readerOpen || bookKind !== 'pdf') return;
     try {
       var s = window.getSelection(), t = String(s).replace(/\s+/g, ' ').trim();
-      if (t && s.anchorNode && $('pdfPageBox').contains(s.anchorNode)) { sel = { text: t, rect: selRectMain() }; quoteText = t; showSelBar(false); maybeDefine(); }
+      if (t && s.anchorNode && $('pdfRow').contains(s.anchorNode)) { sel = { text: t, rect: selRectMain() }; quoteText = t; showSelBar(false); maybeDefine(); }
     } catch (e) {}
   }, 250));
 
