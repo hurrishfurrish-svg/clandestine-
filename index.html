@@ -13,8 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); color-scheme: light; }
 body { margin: 0; }
@@ -584,6 +583,92 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
 .lbl { color: var(--gold); }
 :root[data-paper="cocoa"] .lbl { color: var(--accent); }
 .mybox > summary, .tmini { color: var(--accent); }
+
+/* ---- v13 butter and navy: DM Sans UI, Lora writing, liquid glass, floating nav, bottom sheet ---- */
+:root { --font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-classic-head: "Lora", Georgia, serif; --f-classic-body: "Lora", Georgia, serif;
+  --bg: #F3EBDB; --surface: #FBF6EA; --ink: #0F1B38; --muted: #40506F; --line: #DCCDAE;
+  --accent: #16264D; --accent-ink: #F7F1E6; --accent-soft: #E4D8BE; --gold: #1E2F55; --gold-soft: #E0D2B4; --sel: #D3D9EA;
+  --shadow: 0 1px 2px rgba(15,27,56,.08), 0 10px 26px rgba(15,27,56,.12);
+  --glass: rgba(255,255,255,.62); --glass-line: rgba(255,255,255,.9); }
+:root:not([data-paper]) body, :root[data-paper="oat"] body { background: linear-gradient(170deg, #F7F1E6 0%, #EFE5D3 55%, #E5D8C0 100%) fixed; }
+:root[data-paper="cocoa"] { --bg: #0B1226; --surface: #131C36; --ink: #EFE7D6; --muted: #A9B4CF; --line: #26314F; --accent: #E6D3AA; --accent-ink: #0F1B38; --accent-soft: #1C2848; --gold: #E6D3AA; --gold-soft: #26314F; --sel: #2B3A66; --glass: rgba(24,34,62,.72); --glass-line: rgba(255,255,255,.12); }
+:root[data-paper="cocoa"] body { background: linear-gradient(170deg, #101A34 0%, #0B1226 60%, #080D1C 100%) fixed; }
+:root[data-paper="cocoa"] .btn.primary, :root[data-paper="cocoa"] .seg button[aria-pressed="true"] { background: linear-gradient(140deg, #EBDDB8, #D6C08E); color: #0F1B38; border-color: #D6C08E; }
+.btn.primary, .seg button[aria-pressed="true"] { background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #F7F1E6; border-color: #0F1B38; }
+.brand { font-weight: 700; letter-spacing: -0.02em; }
+.brand::after { background: #B9A06A; }
+.top { border-bottom: 0; }
+.lbl { color: var(--muted); }
+.shelf-title { font-size: 32px; }
+
+/* floating glass nav bar */
+.tabbar { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; height: 64px; padding: 6px; border-radius: 32px; border: 1px solid var(--glass-line); background: var(--glass); backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 16px 36px rgba(15,27,56,.24); display: flex; gap: 4px; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+body.reading .tabbar, body.editing .tabbar { transform: translateY(160%); opacity: 0; pointer-events: none; }
+.tabbar button { flex: 1 1 0; min-width: 44px; min-height: 52px; border-radius: 26px; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 0; padding: 0; font: 700 14px/1 var(--font-ui); transition: flex-grow .3s cubic-bezier(.2,.8,.2,1), background-color .2s, color .2s; overflow: hidden; }
+.tabbar button .tblab { max-width: 0; opacity: 0; white-space: nowrap; overflow: hidden; transition: max-width .3s cubic-bezier(.2,.8,.2,1), opacity .2s, margin .3s; }
+.tabbar button[aria-current="page"] { flex-grow: 2.3; background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #F7F1E6; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px rgba(15,27,56,.3); }
+:root[data-paper="cocoa"] .tabbar button[aria-current="page"] { background: linear-gradient(140deg, #EBDDB8, #D6C08E); color: #0F1B38; }
+.tabbar button[aria-current="page"] .tblab { max-width: 90px; opacity: 1; margin-left: 8px; }
+.tabbar button:active { transform: scale(.94); }
+.tabbar button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+body.has-tabbar .app { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+body.has-tabbar.editing .app, body.has-tabbar.reading .app { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+body.has-tabbar .hamb { display: none; }
+body.has-tabbar .top .seg { display: none; }
+
+/* More sheet (replaces the side drawer, sits above the nav bar) */
+.dscrim { z-index: 39; background: rgba(15,27,56,.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.drawer { top: auto; left: 10px; right: 10px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; height: auto; max-height: min(74vh, calc(100dvh - 120px - env(safe-area-inset-bottom, 0px))); z-index: 40; border: 1px solid var(--glass-line); border-radius: 28px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 24px 56px rgba(15,27,56,.35); padding: 10px 16px 14px; transform: translateY(28px) scale(.98); opacity: 0; transform-origin: bottom center; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease, visibility 0s linear .28s; }
+.drawer.open { transform: none; opacity: 1; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
+.drawer::before { content: ''; display: block; flex: none; width: 40px; height: 5px; border-radius: 3px; background: rgba(15,27,56,.25); margin: 0 auto 10px; }
+.drawer .dhead { padding-top: 0; }
+.dmenu { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dmenu .dgrp { grid-column: 1 / -1; margin: 10px 0 0; }
+.dmenu .tab { border: 1px solid var(--glass-line); border-left: 1px solid var(--glass-line); background: var(--glass); min-height: 88px; margin: 0; padding: 8px 6px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 16px rgba(15,27,56,.1); }
+.dmenu .tab b { font-size: 14px; font-weight: 600; }
+.dmenu .tab > span:not(.ico) { display: none; }
+.dmenu .tab .ico { width: 40px; height: 40px; border-radius: 14px; background: rgba(15,27,56,.09); display: grid; place-items: center; color: var(--ink); }
+:root[data-paper="cocoa"] .dmenu .tab .ico { background: rgba(255,255,255,.08); }
+.dmenu .tab:active { transform: scale(.96); }
+
+/* Write: drafts list */
+.edback { display: none; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px 0 10px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass); color: var(--ink); font: 600 15px/1 var(--font-ui); cursor: pointer; }
+body.has-tabbar.editing .edback { display: inline-flex; }
+.edtools { padding: 0 16px 0 12px; gap: 6px; margin-left: 8px; }
+body.editing:has(#drawer.open) .tabbar { transform: none; opacity: 1; pointer-events: auto; }
+body.has-tabbar.editing .top .brand { display: none; }
+.dhv { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 8px 2px 150px; -webkit-overflow-scrolling: touch; }
+body.dhome .app[data-mode="write"] .dhv { display: block; }
+body.dhome .app[data-mode="write"] .sheet, body.dhome .app[data-mode="write"] .stats, body.dhome .app[data-mode="write"] .top { display: none; }
+.dhv h1 { margin: 22px 0 14px; font: 700 34px/1.1 var(--font-ui); letter-spacing: -0.025em; }
+.dhchips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 14px; scrollbar-width: none; }
+.dhchips::-webkit-scrollbar { display: none; }
+.dhchips button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass); color: var(--ink); font: 600 14px/1 var(--font-ui); cursor: pointer; }
+.dhchips button[aria-pressed="true"] { background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #F7F1E6; border-color: #0F1B38; }
+:root[data-paper="cocoa"] .dhchips button[aria-pressed="true"] { background: linear-gradient(140deg, #EBDDB8, #D6C08E); color: #0F1B38; }
+.dcard { position: relative; margin: 0 0 12px; padding: 16px; border-radius: 22px; border: 1px solid var(--glass-line); background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 22px rgba(15,27,56,.1); }
+.dcard .dgo { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+.dcard .drow1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.dpill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 12px; border-radius: 999px; font: 700 12px/1 var(--font-ui); letter-spacing: .02em; background: rgba(214,190,140,.65); color: #3A2F14; }
+.dpill.s-revising { background: rgba(150,166,205,.6); color: #14234A; }
+.dpill.s-published { background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #F7F1E6; }
+.dcard h3 { margin: 0 0 6px; font: 600 20px/1.25 var(--font-head); overflow-wrap: anywhere; }
+.dcard p { margin: 0 0 10px; font: 400 15px/1.5 var(--font-text); color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dcard .dmeta { font: 500 13px/1.3 var(--font-ui); color: var(--muted); }
+.dkebab { width: 44px; height: 44px; margin: -8px -8px -8px 0; border: 0; background: none; border-radius: 22px; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.dmenu2 { display: grid; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.dmenu2 button { min-height: 44px; text-align: left; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 14px/1 var(--font-ui); cursor: pointer; }
+.dmenu2 button.danger { color: #9B2A2A; }
+.dempty { padding: 40px 12px; text-align: center; color: var(--muted); font: 500 15px/1.5 var(--font-ui); }
+.dfab { position: fixed; right: 18px; bottom: calc(92px + env(safe-area-inset-bottom, 0px) + 12px); z-index: 30; min-height: 56px; padding: 0 22px 0 18px; border-radius: 28px; border: 1px solid rgba(190,205,235,.4); background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #F7F1E6; font: 700 16px/1 var(--font-ui); display: inline-flex; align-items: center; gap: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 14px 30px rgba(15,27,56,.35); cursor: pointer; }
+:root[data-paper="cocoa"] .dfab { background: linear-gradient(140deg, #EBDDB8, #D6C08E); color: #0F1B38; }
+.dfab:active { transform: scale(.95); }
+body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
+
+/* editor: glass tools bar */
+.stats { border: 1px solid var(--glass-line); background: var(--glass); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border-radius: 20px; padding: 10px 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 28px rgba(15,27,56,.14); }
+@media (prefers-reduced-motion: reduce) { .tabbar, .tabbar button, .tabbar button .tblab, .drawer, .drawer.open { transition: none; } }
 </style>
 </head>
 <body>
@@ -594,7 +679,7 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
-      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 12 (luxe)</div>
+      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 13 (butter and navy)</div>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
@@ -974,6 +1059,8 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
     <header class="top ui">
       <div class="lhs">
         <button class="hamb" type="button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button class="edback ui" type="button" id="edBack" aria-label="Back to drafts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Drafts</button>
+        <button class="edback edtools ui" type="button" id="edTools" aria-label="Writing tools"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Tools</button>
         <div class="brand">Clandestine</div>
       </div>
       <div class="meta">
@@ -985,6 +1072,18 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
         </div>
       </div>
     </header>
+
+    <section class="dhv ui" id="dhView" aria-label="Drafts">
+      <h1>Write</h1>
+      <div class="dhchips" id="dhChips" role="group" aria-label="Filter drafts">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="progress" aria-pressed="false">In progress</button>
+        <button type="button" data-f="revising" aria-pressed="false">Revising</button>
+        <button type="button" data-f="published" aria-pressed="false">Published</button>
+      </div>
+      <div id="dhList"></div>
+    </section>
+    <button class="dfab ui" type="button" id="dhNew"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New draft</button>
 
 
 
@@ -1539,6 +1638,7 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
   function setMode(m) {
     if (m === 'read' && pacingOn) setPacing(false);
     mode = m;
+    if (m === 'read' && document.body.classList.contains('editing')) { document.body.classList.remove('editing'); navDrop('editor'); }
     appEl.setAttribute('data-mode', m);
     document.querySelectorAll('[data-mode-btn]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-mode-btn') === m));
@@ -4282,7 +4382,7 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
       go.appendChild(mk('b', '', (t || '').trim() || 'Untitled draft'));
       go.appendChild(mk('span', 'pv', (tx || '').replace(/\s+/g, ' ').trim().slice(0, 90) || 'Empty'));
       go.appendChild(mk('span', 'm', fmt(counts(tx || '').words) + ' words · ' + plainDate(d.at)));
-      go.addEventListener('click', function () { switchDraft(d.id); closeDrawer(); });
+      go.addEventListener('click', function () { switchDraft(d.id); closeDrawer(); enterEditor(); });
       var dup = mk('button', 'x', '⧉'); dup.type = 'button'; dup.setAttribute('aria-label', 'Duplicate'); dup.title = 'Duplicate';
       dup.addEventListener('click', function () {
         saveNow(); var c = JSON.parse(JSON.stringify(d)); c.id = uid(); c.title = ((t || '').trim() || 'Untitled draft') + ' (copy)'; c.at = Date.now(); c.created = Date.now();
@@ -4295,6 +4395,7 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
       });
       row.appendChild(go); row.appendChild(dup); row.appendChild(del); host.appendChild(row);
     });
+    if (typeof renderDraftHome === 'function') renderDraftHome();
   }
   function loadCur() {
     titleEl.value = cur.title || ''; bodyEl.value = cur.text || ''; bodyEl.scrollTop = 0;
@@ -4312,7 +4413,7 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
   function newDraft() {
     saveNow();
     var d = { id: uid(), title: '', text: '', at: Date.now(), created: Date.now() };
-    drafts.push(d); cur = d; persistDrafts(); loadCur(); renderDrafts(); closeDrawer(); try { titleEl.focus(); } catch (e) {}
+    drafts.push(d); cur = d; persistDrafts(); loadCur(); renderDrafts(); closeDrawer(); enterEditor(); try { titleEl.focus(); } catch (e) {}
   }
   function deleteDraft(id) {
     drafts = drafts.filter(function (x) { return x.id !== id; });
@@ -4326,6 +4427,85 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
     if (d > 0 && d <= 40) addStat('ws', d);
   });
   renderDrafts();
+
+  /* --- drafts home (v13) --- */
+  var dhFilter = 'all';
+  var DSTAT = { progress: 'In progress', revising: 'Revising', published: 'Published' };
+  function dStat(d) { return DSTAT[d.status] ? d.status : 'progress'; }
+  function isEditing() { return document.body.classList.contains('editing'); }
+  function showHomeUI() {
+    document.body.classList.remove('editing'); document.body.classList.add('dhome'); renderDraftHome();
+  }
+  function enterEditor() {
+    if (isEditing()) return;
+    document.body.classList.remove('dhome'); document.body.classList.add('editing'); navPush('editor');
+  }
+  function leaveEditor() {
+    if (!isEditing()) return;
+    saveNow(); showHomeUI(); navDrop('editor');
+  }
+  navClosers.editor = function () { saveNow(); showHomeUI(); };
+  function renderDraftHome() {
+    var host = $('dhList'); if (!host || !DSTAT || !$('dhChips')) return;
+    host.textContent = '';
+    var all = drafts.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    var n = { all: all.length, progress: 0, revising: 0, published: 0 };
+    all.forEach(function (d) { n[dStat(d)]++; });
+    [].slice.call($('dhChips').querySelectorAll('button')).forEach(function (b) {
+      var f = b.getAttribute('data-f');
+      b.setAttribute('aria-pressed', String(f === dhFilter));
+      b.textContent = (f === 'all' ? 'All' : DSTAT[f]) + (f === 'all' ? ' \u00b7 ' + n.all : '');
+    });
+    var list = all.filter(function (d) { return dhFilter === 'all' || dStat(d) === dhFilter; });
+    if (!list.length) { host.appendChild(mk('div', 'dempty', dhFilter === 'all' ? 'No drafts yet. Tap New draft to start.' : 'Nothing here yet.')); return; }
+    list.forEach(function (d) {
+      var t = d.id === cur.id ? titleEl.value : d.title, tx = d.id === cur.id ? bodyEl.value : d.text;
+      var title = (t || '').trim() || 'Untitled draft';
+      var card = mk('div', 'dcard');
+      var r1 = mk('div', 'drow1');
+      r1.appendChild(mk('span', 'dpill s-' + dStat(d), DSTAT[dStat(d)]));
+      var kb = mk('button', 'dkebab'); kb.type = 'button'; kb.setAttribute('aria-label', 'More for ' + title);
+      kb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
+      r1.appendChild(kb); card.appendChild(r1);
+      var go = mk('button', 'dgo'); go.type = 'button';
+      go.appendChild(mk('h3', '', title));
+      go.appendChild(mk('p', '', (tx || '').replace(/\s+/g, ' ').trim().slice(0, 140) || 'Empty'));
+      go.appendChild(mk('div', 'dmeta', fmt(counts(tx || '').words) + ' words \u00b7 edited ' + plainDate(d.at)));
+      go.addEventListener('click', function () { switchDraft(d.id); enterEditor(); });
+      card.appendChild(go);
+      var menu = null;
+      kb.addEventListener('click', function () {
+        if (menu) { card.removeChild(menu); menu = null; return; }
+        menu = mk('div', 'dmenu2');
+        Object.keys(DSTAT).forEach(function (k) {
+          if (k === dStat(d)) return;
+          var b = mk('button', '', 'Mark as ' + DSTAT[k].toLowerCase()); b.type = 'button';
+          b.addEventListener('click', function () { d.status = k; persistDrafts(); renderDraftHome(); });
+          menu.appendChild(b);
+        });
+        var dup = mk('button', '', 'Duplicate'); dup.type = 'button';
+        dup.addEventListener('click', function () {
+          saveNow(); var c = JSON.parse(JSON.stringify(d)); c.id = uid(); c.title = title + ' (copy)'; c.at = Date.now(); c.created = Date.now(); c.status = 'progress';
+          if (d.id === cur.id) c.text = bodyEl.value;
+          drafts.push(c); persistDrafts(); renderDrafts(); toast('Duplicated.');
+        });
+        var del = mk('button', 'danger', 'Delete'); del.type = 'button';
+        del.addEventListener('click', function () {
+          confirmDlg(title, 'Delete this draft? This cannot be undone. Export it first if you want a copy.', 'Delete', function () { deleteDraft(d.id); });
+        });
+        menu.appendChild(dup); menu.appendChild(del); card.appendChild(menu);
+      });
+      host.appendChild(card);
+    });
+  }
+  [].slice.call($('dhChips').querySelectorAll('button')).forEach(function (b) {
+    b.addEventListener('click', function () { dhFilter = b.getAttribute('data-f'); renderDraftHome(); });
+  });
+  $('dhNew').addEventListener('click', function () { newDraft(); });
+  $('edBack').addEventListener('click', leaveEditor);
+  $('edTools').addEventListener('click', function () { if (drawerOpen) closeDrawer(); else openDrawer(); });
+  window.clandestineUI = { writeHome: function () { if (mode !== 'write') setMode('write'); if (isEditing()) leaveEditor(); else showHomeUI(); } };
+  renderDraftHome();
 
   /* --- reading and writing stats --- */
   var STATS_KEY = 'clandestine:stats:v1', stats = jget(STATS_KEY, null), lastAct = Date.now(), statsTimer = null;
@@ -5184,7 +5364,7 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
   renderTimer();
   renderSprintNote();
   updateStats();
-  if (lsGet(KEY_MODE) === 'read') setMode('read');
+  if (lsGet(KEY_MODE) === 'read') setMode('read'); else showHomeUI();
   /* ---------- Install + offline ---------- */
   var installEvt = null;
   var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;

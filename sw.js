@@ -1,5 +1,5 @@
 /* Clandestine service worker: keeps the app working offline. */
-var SHELL = 'clandestine-shell-v15';
+var SHELL = 'clandestine-shell-v16';
 var RUNTIME = 'clandestine-runtime-v1';
 var FILES = ['./', 'index.html', 'app/shell.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 var CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'api.fontshare.com', 'cdn.fontshare.com'];

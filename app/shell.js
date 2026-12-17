@@ -3,21 +3,31 @@ const TABS = [
     { id: 'library', label: 'Library', icon: '<path d="M4 5h4v14H4zM10 5h4v14h-4zM16.5 6.5l3.8-1 2 13.3-3.8 1z"/>' },
     { id: 'write', label: 'Write', icon: '<path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/>' },
     { id: 'lexicon', label: 'Lexicon', icon: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/>' },
-    { id: 'me', label: 'Me', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' }
+    { id: 'me', label: 'Me', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' },
+    { id: 'more', label: 'More', icon: '<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g>' }
 ];
-const SHELL_CSS = `
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(68px + env(safe-area-inset-bottom,0px));padding:6px 8px env(safe-area-inset-bottom,0px);box-sizing:border-box;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);transition:transform .2s}
-body.reading .tabbar{transform:translateY(110%)}
-.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;background:transparent;color:var(--muted);font:500 12px/1 var(--font-ui);cursor:pointer;border-radius:12px}
-.tabbar .tbpill{width:56px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background-color .15s}
-.tabbar button[aria-current="page"]{color:var(--accent);font-weight:600}
-.tabbar button[aria-current="page"] .pill{background:var(--accent-soft)}
-.tabbar button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-body.has-tabbar .app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-body.has-tabbar .top .seg{display:none}
-.drawer.fromtab{width:100%;max-width:100%;bottom:calc(68px + env(safe-area-inset-bottom,0px))}
-#dScrim.fromtab{display:none}
-`;
+const TILE_ICONS = {
+    look: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',
+    mood: '<path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
+    stats: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    lex: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/>',
+    cp: '<path d="M10 7H6v6h4l-2 4M18 7h-4v6h4l-2 4"/>',
+    drafts: '<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>',
+    sparks: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/>',
+    polish: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
+    pace: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    essay: '<path d="M5 5h14M5 10h14M5 15h9M5 20h6"/>',
+    poetry: '<path d="M12 3c4 3 6 6 6 9a6 6 0 01-12 0c0-3 2-6 6-9z"/>',
+    swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+    voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4"/>',
+    card: '<path d="M4 5h16v14H4zM4 15l5-4 4 3 3-2 4 3"/>',
+    export: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+    focus: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    ai: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
+    backup: '<path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z"/>',
+    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
+};
+const SHELL_CSS = '';
 function byId(id) {
     return document.getElementById(id);
 }
@@ -36,6 +46,10 @@ function drawerIsOpen() {
     const d = byId('drawer');
     return !!d && d.classList.contains('open');
 }
+function inPanel() {
+    const d = byId('drawer');
+    return !!d && d.classList.contains('inpanel');
+}
 class Shell {
     constructor() {
         this.buttons = new Map();
@@ -46,18 +60,22 @@ class Shell {
         TABS.forEach((t) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.innerHTML = '<span class="tbpill"><svg ' + ICON_ATTRS + '>' + t.icon + '</svg></span><span>' + t.label + '</span>';
+            b.setAttribute('aria-label', t.label);
+            b.innerHTML = '<svg ' + ICON_ATTRS + '>' + t.icon + '</svg><span class="tblab">' + t.label + '</span>';
             b.addEventListener('click', () => this.go(t.id));
             this.bar.appendChild(b);
             this.buttons.set(t.id, b);
         });
     }
     mount() {
-        const style = document.createElement('style');
-        style.textContent = SHELL_CSS;
-        document.head.appendChild(style);
+        if (SHELL_CSS) {
+            const style = document.createElement('style');
+            style.textContent = SHELL_CSS;
+            document.head.appendChild(style);
+        }
         document.body.appendChild(this.bar);
         document.body.classList.add('has-tabbar');
+        this.addTileIcons();
         const drawer = byId('drawer');
         if (drawer) {
             new MutationObserver(() => this.sync()).observe(drawer, { attributes: true, attributeFilter: ['class'] });
@@ -68,60 +86,89 @@ class Shell {
         }
         this.sync();
     }
+    addTileIcons() {
+        document.querySelectorAll('.dmenu .tab').forEach((tab) => {
+            if (tab.querySelector('.ico'))
+                return;
+            const key = tab.getAttribute('data-panel') || (tab.id === 'focusBtn' ? 'focus' : '');
+            const path = TILE_ICONS[key];
+            if (!path)
+                return;
+            const ico = document.createElement('span');
+            ico.className = 'ico';
+            ico.innerHTML = '<svg ' + ICON_ATTRS + '>' + path + '</svg>';
+            tab.insertBefore(ico, tab.firstChild);
+        });
+    }
     closeDrawer() {
         if (drawerIsOpen())
             click(byId('dClose'));
     }
     openPanel(panel, tab) {
-        const drawer = byId('drawer');
-        if (!drawer)
-            return;
         if (!drawerIsOpen())
             click(byId('menuBtn'));
         window.setTimeout(() => {
-            if (drawer.classList.contains('inpanel'))
+            if (inPanel())
                 click(byId('dBack'));
             window.setTimeout(() => {
-                var _a;
                 click(document.querySelector('.tab[data-panel="' + panel + '"]'));
                 this.drawerTab = tab;
-                drawer.classList.add('fromtab');
-                (_a = byId('dScrim')) === null || _a === void 0 ? void 0 : _a.classList.add('fromtab');
                 this.sync();
-            }, 40);
-        }, 40);
+            }, 30);
+        }, 30);
     }
     go(tab) {
         if (tab === 'library' || tab === 'write') {
             this.drawerTab = null;
             this.closeDrawer();
-            const want = tab === 'library' ? 'read' : 'write';
-            click(document.querySelector('[data-mode-btn="' + want + '"]'));
+            if (tab === 'library') {
+                click(document.querySelector('[data-mode-btn="read"]'));
+            }
+            else {
+                const ui = window.clandestineUI;
+                if (ui)
+                    ui.writeHome();
+                else
+                    click(document.querySelector('[data-mode-btn="write"]'));
+            }
             this.sync();
             return;
         }
-        if (tab === 'lexicon')
+        if (tab === 'lexicon') {
             this.openPanel('lex', 'lexicon');
-        else
+            return;
+        }
+        if (tab === 'me') {
             this.openPanel('account', 'me');
+            return;
+        }
+        if (drawerIsOpen() && !this.drawerTab) {
+            this.closeDrawer();
+        }
+        else if (drawerIsOpen()) {
+            this.drawerTab = null;
+            if (inPanel())
+                click(byId('dBack'));
+            this.sync();
+        }
+        else {
+            this.drawerTab = null;
+            click(byId('menuBtn'));
+        }
     }
     sync() {
         const open = drawerIsOpen();
-        const drawer = byId('drawer');
-        if (!open) {
+        if (!open)
             this.drawerTab = null;
-            if (drawer && drawer.classList.contains('fromtab'))
-                drawer.classList.remove('fromtab');
-            const scrim = byId('dScrim');
-            if (scrim && scrim.classList.contains('fromtab'))
-                scrim.classList.remove('fromtab');
-        }
-        const current = this.drawerTab && open ? this.drawerTab : modeOf() === 'read' ? 'library' : 'write';
+        const current = open ? this.drawerTab || 'more' : modeOf() === 'read' ? 'library' : 'write';
         this.buttons.forEach((b, id) => {
-            if (id === current)
-                b.setAttribute('aria-current', 'page');
-            else
+            if (id === current) {
+                if (b.getAttribute('aria-current') !== 'page')
+                    b.setAttribute('aria-current', 'page');
+            }
+            else if (b.hasAttribute('aria-current')) {
                 b.removeAttribute('aria-current');
+            }
         });
     }
 }
