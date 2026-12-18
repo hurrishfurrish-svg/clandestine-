@@ -669,6 +669,30 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
 /* editor: glass tools bar */
 .stats { border: 1px solid var(--glass-line); background: var(--glass); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border-radius: 20px; padding: 10px 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 28px rgba(15,27,56,.14); }
 @media (prefers-reduced-motion: reduce) { .tabbar, .tabbar button, .tabbar button .tblab, .drawer, .drawer.open { transition: none; } }
+
+/* ---- v14: ReadEra-style selection menu, PDF highlights, roomier More sheet ---- */
+.selbar { position: absolute; z-index: 7; left: 0; top: 0; bottom: auto; transform: none; width: max-content; max-width: calc(100% - 16px); display: block; padding: 8px; border-radius: 22px; background: rgba(251,247,238,.95); color: #0F1B38; backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); border: 1px solid rgba(255,255,255,.95); box-shadow: inset 0 1px 0 #fff, 0 18px 40px rgba(15,27,56,.3); }
+.selrow { display: flex; gap: 2px; }
+.selbar .sb { flex: 1; min-width: 66px; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; border-radius: 16px; color: #0F1B38; font: 600 13px/1 var(--font-ui); }
+.selbar .sb:hover, .selbar .sb:active { background: rgba(15,27,56,.08); }
+.selmore { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(15,27,56,.12); display: flex; flex-direction: column; min-width: 240px; }
+.selmore .hlcs { padding: 4px 8px 10px; gap: 14px; }
+.selmore .hlc { width: 34px; height: 34px; border-color: rgba(255,255,255,.95); box-shadow: 0 2px 6px rgba(15,27,56,.2); }
+.selmore .hlc[data-hl="pink"] { background: #F4A6B8; } .selmore .hlc[data-hl="blue"] { background: #8FB8F0; } .selmore .hlc[data-hl="green"] { background: #9ED6A5; } .selmore .hlc[data-hl="yellow"] { background: #F6D860; }
+.selmore .sm { min-height: 46px; text-align: left; padding: 0 12px; border: 0; background: none; color: #0F1B38; font: 600 15px/1 var(--font-ui); border-radius: 12px; cursor: pointer; }
+.selmore .sm:active { background: rgba(15,27,56,.08); }
+.selmore .sm[hidden] { display: none; }
+.selbar .selprev { max-width: 280px; color: #40506F; border-bottom-color: rgba(15,27,56,.12); }
+:root[data-paper="cocoa"] .selbar { background: rgba(22,32,60,.95); color: #EFE7D6; border-color: rgba(255,255,255,.14); }
+:root[data-paper="cocoa"] .selbar .sb, :root[data-paper="cocoa"] .selmore .sm { color: #EFE7D6; }
+:root[data-paper="cocoa"] .selmore { border-top-color: rgba(255,255,255,.14); }
+.hlLayer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.drawer { left: 16px; right: 16px; padding: 14px 24px 24px; border-radius: 34px; }
+.drawer .dhead { padding: 0 2px; }
+.drawer .duser { margin: 8px 2px 0; }
+.dmenu { gap: 12px; }
+.drawer .dbody { padding: 0 2px 10px; }
+.dmenu .tab b { font-size: 13px; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -679,7 +703,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
-      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 13 (butter and navy)</div>
+      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 14 (butter and navy)</div>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
@@ -1144,7 +1168,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
         <p class="note">Add EPUB or PDF files from your phone. They are saved here, with covers, so you can pick one and start reading.</p>
         <button class="btn primary" type="button" id="emptyAdd">+ Add books</button>
       </div>
-      <input type="file" id="fileInput" accept=".epub,.pdf,application/epub+zip,application/pdf" multiple hidden>
+      <input type="file" id="fileInput" accept=".epub,.pdf,.txt,.md,.markdown,.html,.htm,.docx,.fb2,.cbz,application/epub+zip,application/pdf,text/plain,text/html" multiple hidden>
     </section>
   </div>
 </div>
@@ -1176,21 +1200,30 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   </div>
 
   <div class="selbar" id="selBar" hidden>
-    <div class="selprev" id="selPrev" hidden></div>
-    <div class="hlcs" id="selColors" role="group" aria-label="Highlight colour">
-      <button class="hlc" type="button" data-hl="yellow" aria-label="Yellow highlight"></button>
-      <button class="hlc" type="button" data-hl="green" aria-label="Green highlight"></button>
-      <button class="hlc" type="button" data-hl="blue" aria-label="Blue highlight"></button>
-      <button class="hlc" type="button" data-hl="pink" aria-label="Pink highlight"></button>
+    <div class="selrow">
+      <button class="sb" type="button" id="selCopy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10v12H9zM5 15V3h10"/></svg><span>Copy</span></button>
+      <button class="sb" type="button" id="selQuote"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7H6v6h4l-2 4M18 7h-4v6h4l-2 4"/></svg><span>Quote</span></button>
+      <button class="sb" type="button" id="selTrans"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M12 5c-1 4-4 7-8 9M14 21l4-10 4 10M15.5 18h5"/></svg><span>Translate</span></button>
+      <button class="sb" type="button" id="selMoreBtn" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg><span>More</span></button>
     </div>
-    <button class="sb" type="button" id="selCopy">Copy</button>
-    <button class="sb" type="button" id="selPin">Pin note</button>
-    <button class="sb" type="button" id="selNote">Note</button>
-    <button class="sb" type="button" id="selDefine">Define</button>
-    <button class="sb" type="button" id="selTrans">Translate</button>
-    <button class="sb" type="button" id="selCard">Card</button>
-    <button class="sb" type="button" id="selAsk">Ask AI</button>
-    <button class="sb" type="button" id="selDel" hidden>Remove</button>
+    <div class="selmore" id="selMore" hidden>
+      <div class="selprev" id="selPrev" hidden></div>
+      <div class="hlcs" id="selColors" role="group" aria-label="Highlight colour">
+        <button class="hlc" type="button" data-hl="yellow" aria-label="Yellow highlight"></button>
+        <button class="hlc" type="button" data-hl="pink" aria-label="Pink highlight"></button>
+        <button class="hlc" type="button" data-hl="blue" aria-label="Blue highlight"></button>
+        <button class="hlc" type="button" data-hl="green" aria-label="Green highlight"></button>
+      </div>
+      <button class="sm" type="button" id="selDefine">Define</button>
+      <button class="sm" type="button" id="selPin">Pin note</button>
+      <button class="sm" type="button" id="selNote">Add a note</button>
+      <button class="sm" type="button" id="selFind">Search in book</button>
+      <button class="sm" type="button" id="selSpeak">Read aloud</button>
+      <button class="sm" type="button" id="selShare">Share</button>
+      <button class="sm" type="button" id="selCard">Quote card</button>
+      <button class="sm" type="button" id="selAsk">Ask AI</button>
+      <button class="sm" type="button" id="selDel" hidden>Remove highlight</button>
+    </div>
   </div>
 
   <div class="defpop" id="defPop" hidden role="dialog" aria-label="Definition">
@@ -1292,7 +1325,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
       <div class="aarow" id="pdfOnly" hidden>
         <label class="lbl" for="rzoom">PDF zoom <output id="rzoomOut" for="rzoom"></output></label>
         <input type="range" id="rzoom" min="0.6" max="3" step="0.1">
-        <div class="row"><button class="chip" type="button" id="tintBtn" aria-pressed="true">Tint pages to my theme</button><button class="chip" type="button" id="trimBtn" aria-pressed="true">Trim blank page margins</button></div>
+        <div class="row"><button class="chip" type="button" id="tintBtn" hidden aria-pressed="true">Tint pages to my theme</button><button class="chip" type="button" id="trimBtn" aria-pressed="true">Trim blank page margins</button></div>
       </div>
     </div>
 
@@ -1419,7 +1452,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   var THEMES = ['oat', 'blush', 'sage', 'cocoa'];
   var FONT_KEYS = ['classic', 'modern', 'typewriter', 'clean'];
   var HEAD_SCALE = { classic: 1.45, modern: 1.25, typewriter: 1.1, clean: 1.2 };
-  var settings = { theme: null, font: 'classic', size: 19, lh: 1.7, rsize: 19, rlh: 1.6, margin: 22, justify: true, dim: 0, tint: true, trimOn: false, autoOcr: false, cite: 'mla', keyClicks: false, pageSound: false, sfxVol: 0.5, echo: false };
+  var settings = { theme: null, font: 'classic', size: 19, lh: 1.7, rsize: 19, rlh: 1.6, margin: 22, justify: true, dim: 0, tint: false, trimOn: false, autoOcr: false, cite: 'mla', keyClicks: false, pageSound: false, sfxVol: 0.5, echo: false };
   var legacyPaper = null;
   try { var st = JSON.parse(lsGet(KEY_SET) || '{}'); Object.assign(settings, st); legacyPaper = st.paper; } catch (e) {}
   if (!settings.theme && legacyPaper) settings.theme = legacyPaper === 'dark' ? 'cocoa' : 'oat';
@@ -1434,7 +1467,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   settings.rsize = Math.min(32, Math.max(14, Number(settings.rsize) || 19));
   settings.rlh = Math.min(2.2, Math.max(1.3, Number(settings.rlh) || 1.6));
   settings.margin = [8, 22, 40].indexOf(Number(settings.margin)) >= 0 ? Number(settings.margin) : 22;
-  settings.justify = settings.justify !== false; settings.tint = settings.tint !== false;
+  settings.justify = settings.justify !== false; settings.tint = false;
   settings.dim = Math.min(0.6, Math.max(0, Number(settings.dim) || 0));
   if (['mla', 'apa', 'chicago'].indexOf(settings.cite) < 0) settings.cite = 'mla';
   settings.keyClicks = settings.keyClicks === true; settings.pageSound = settings.pageSound === true; settings.echo = settings.echo === true;
@@ -2779,23 +2812,32 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
 
   /* ================= READ MODE ================= */
   var LIB = {
-    jszip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
-    epub: 'https://cdnjs.cloudflare.com/ajax/libs/epub.js/0.3.93/epub.min.js',
-    pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-    pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+    jszip: ['vendor/jszip.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],
+    epub: ['vendor/epub.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/epub.js/0.3.93/epub.min.js'],
+    pdf: ['vendor/pdf.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'],
+    pdfWorker: ['vendor/pdf.worker.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js']
   };
   var scriptPromises = {};
-  function loadScript(url) {
-    if (scriptPromises[url]) return scriptPromises[url];
-    scriptPromises[url] = new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = url; s.async = true;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { delete scriptPromises[url]; reject(new Error('Could not load ' + url)); };
-      document.head.appendChild(s);
+  function loadOne(url) {
+    return new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = url; sc.async = true;
+      sc.onload = function () { resolve(url); };
+      sc.onerror = function () { try { sc.remove(); } catch (e) {} reject(new Error('Could not load ' + url)); };
+      document.head.appendChild(sc);
     });
-    return scriptPromises[url];
   }
+  function loadScript(urls) {
+    var list = [].concat(urls), key = list[0];
+    if (scriptPromises[key]) return scriptPromises[key];
+    scriptPromises[key] = list.reduce(function (p, u) { return p.catch(function () { return loadOne(u); }); }, Promise.reject(new Error('start')))
+      .catch(function (e) { delete scriptPromises[key]; throw new Error('Could not load ' + key); });
+    return scriptPromises[key];
+  }
+  /* while online, quietly keep the EPUB reader library so EPUBs open offline later */
+  setTimeout(function () {
+    try { if (navigator.onLine && navigator.serviceWorker && navigator.serviceWorker.controller) fetch(LIB.epub[1], { mode: 'no-cors' }).catch(function () {}); } catch (e) {}
+  }, 6000);
   function ensureEpub() {
     return loadScript(LIB.jszip).then(function () { return loadScript(LIB.epub); }).then(function () {
       if (typeof window.ePub !== 'function') throw new Error('epub');
@@ -2803,10 +2845,10 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   }
   function pdfjs() { return window.pdfjsLib || window['pdfjs-dist/build/pdf']; }
   function ensurePdf() {
-    return loadScript(LIB.pdf).then(function () { return loadScript(LIB.pdfWorker); }).then(function () {
+    return loadScript(LIB.pdf).then(function (used) {
       var lib = pdfjs();
       if (!lib) throw new Error('pdf');
-      try { lib.GlobalWorkerOptions.workerSrc = LIB.pdfWorker; } catch (e) {}
+      try { lib.GlobalWorkerOptions.workerSrc = used.indexOf('vendor/') === 0 ? new URL(LIB.pdfWorker[0], document.baseURI).href : LIB.pdfWorker[1]; } catch (e) {}
     });
   }
   function cssVar(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
@@ -2882,7 +2924,9 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   var books = {}, shelfLoaded = false;
   function kindOf(f) {
     var n = String((f && f.name) || '').toLowerCase(), t = (f && f.type) || '';
-    return (/\.epub$/.test(n) || t === 'application/epub+zip') ? 'epub' : (/\.pdf$/.test(n) || t === 'application/pdf') ? 'pdf' : '';
+    if (/\.epub$/.test(n) || t === 'application/epub+zip') return 'epub';
+    if (/\.pdf$/.test(n) || t === 'application/pdf') return 'pdf';
+    var m = /\.([a-z0-9]+)$/.exec(n); return m && DOC_EXT[m[1]] ? DOC_EXT[m[1]] : '';
   }
   function loadShelf() {
     return libList().then(function (list) {
@@ -3022,6 +3066,236 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     addFiles(files);
   });
 
+  /* ---------- Other formats: turned into an EPUB on this phone, then read like any book ---------- */
+  var DOC_EXT = { txt: 'txt', text: 'txt', md: 'md', markdown: 'md', html: 'html', htm: 'html', xhtml: 'html', docx: 'docx', fb2: 'fb2', cbz: 'cbz' };
+  function xe(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function xclean(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, ''); }
+  function readText(file) {
+    return file.arrayBuffer().then(function (buf) {
+      var s;
+      try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('windows-1252').decode(buf); }
+      return s.replace(/^\uFEFF/, '');
+    });
+  }
+  function txtChapters(text, title) {
+    text = xclean(text).replace(/\r\n?/g, '\n');
+    var paras = text.split(/\n\s*\n/);
+    if (paras.length < 3 || text.length / paras.length > 3000) paras = text.split(/\n/);
+    var chapters = [], cur = { title: title, html: '' }, size = 0;
+    function push() { if (cur.html) chapters.push(cur); }
+    paras.forEach(function (p) {
+      var t = p.replace(/\s+/g, ' ').trim(); if (!t) return;
+      var head = t.length < 80 && /^(chapter|part|book|section|prologue|epilogue)\b/i.test(t);
+      if (head || size > 40000) { push(); cur = { title: head ? t : title + ' (' + (chapters.length + 1) + ')', html: '' }; size = 0; }
+      cur.html += head ? '<h2>' + xe(t) + '</h2>' : '<p>' + xe(t) + '</p>';
+      size += t.length;
+    });
+    push();
+    if (!chapters.length) chapters.push({ title: title, html: '<p>This file is empty.</p>' });
+    return chapters;
+  }
+  function mdInline(s) {
+    s = xe(s);
+    s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/__([^_]+)__/g, '<b>$1</b>');
+    s = s.replace(/\*([^*\n]+)\*/g, '<i>$1</i>').replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>');
+    return s;
+  }
+  function mdChapters(text, title) {
+    var lines = xclean(text).replace(/\r\n?/g, '\n').split('\n'), chapters = [], cur = { title: title, html: '' }, para = [], list = null, code = null;
+    function flushPara() { if (para.length) { cur.html += '<p>' + mdInline(para.join(' ')) + '</p>'; para = []; } }
+    function flushList() { if (list) { cur.html += '<' + list.t + '>' + list.items.map(function (i) { return '<li>' + mdInline(i) + '</li>'; }).join('') + '</' + list.t + '>'; list = null; } }
+    lines.forEach(function (ln) {
+      if (code !== null) { if (/^```/.test(ln)) { cur.html += '<pre>' + xe(code.join('\n')) + '</pre>'; code = null; } else code.push(ln); return; }
+      if (/^```/.test(ln)) { flushPara(); flushList(); code = []; return; }
+      var h = /^(#{1,6})\s+(.*)$/.exec(ln);
+      if (h) {
+        flushPara(); flushList();
+        var lv = h[1].length;
+        if (lv <= 2 && cur.html) { chapters.push(cur); cur = { title: h[2].trim() || title, html: '' }; }
+        else if (lv <= 2) cur.title = h[2].trim() || cur.title;
+        cur.html += '<h' + Math.min(6, lv + 1) + '>' + mdInline(h[2]) + '</h' + Math.min(6, lv + 1) + '>'; return;
+      }
+      var li = /^\s*([-*+]|\d+[.)])\s+(.*)$/.exec(ln);
+      if (li) { flushPara(); var t = /\d/.test(li[1]) ? 'ol' : 'ul'; if (list && list.t !== t) flushList(); if (!list) list = { t: t, items: [] }; list.items.push(li[2]); return; }
+      var bq = /^>\s?(.*)$/.exec(ln);
+      if (bq) { flushPara(); flushList(); cur.html += '<blockquote><p>' + mdInline(bq[1]) + '</p></blockquote>'; return; }
+      if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(ln)) { flushPara(); flushList(); cur.html += '<hr/>'; return; }
+      if (!ln.trim()) { flushPara(); flushList(); return; }
+      flushList(); para.push(ln.trim());
+    });
+    flushPara(); flushList(); if (code) cur.html += '<pre>' + xe(code.join('\n')) + '</pre>';
+    if (cur.html) chapters.push(cur);
+    if (!chapters.length) chapters.push({ title: title, html: '<p>This file is empty.</p>' });
+    return chapters;
+  }
+  function htmlChapters(text, title) {
+    var doc = new DOMParser().parseFromString(text, 'text/html'), t = (doc.title || '').trim();
+    ['script', 'style', 'link', 'iframe', 'object', 'embed', 'form', 'noscript', 'svg', 'video', 'audio', 'canvas', 'meta', 'base'].forEach(function (tag) {
+      [].slice.call(doc.getElementsByTagName(tag)).forEach(function (n) { n.parentNode && n.parentNode.removeChild(n); });
+    });
+    [].slice.call(doc.getElementsByTagName('img')).forEach(function (n) { if (!/^data:image\//i.test(n.getAttribute('src') || '')) n.parentNode && n.parentNode.removeChild(n); });
+    [].slice.call(doc.body.getElementsByTagName('*')).forEach(function (n) {
+      [].slice.call(n.attributes).forEach(function (a) {
+        var nm = a.name.toLowerCase();
+        if (/^on/.test(nm) || nm === 'style' || nm === 'srcdoc' || (/^(href|src|xlink:href)$/.test(nm) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name);
+        else if (nm === 'href') n.removeAttribute('href');
+      });
+    });
+    var ser = new XMLSerializer(), chapters = [], cur = [], size = 0, kids = [].slice.call(doc.body.childNodes);
+    if (kids.length === 1 && kids[0].nodeType === 1 && kids[0].childNodes.length > 3) kids = [].slice.call(kids[0].childNodes);
+    function push() {
+      if (!cur.length) return;
+      var html = cur.join(''), hm = /<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i.exec(html);
+      chapters.push({ title: hm ? hm[1].replace(/<[^>]+>/g, '').trim() || (t || title) : (t || title) + (chapters.length ? ' (' + (chapters.length + 1) + ')' : ''), html: html });
+      cur = []; size = 0;
+    }
+    kids.forEach(function (n) {
+      var s;
+      if (n.nodeType === 3) { s = n.nodeValue.trim() ? '<p>' + xe(xclean(n.nodeValue.trim())) + '</p>' : ''; }
+      else if (n.nodeType === 1) { try { s = ser.serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, ''); } catch (e) { s = ''; } }
+      else s = '';
+      s = xclean(s); if (!s) return;
+      if (size > 40000 || (/^<h[12][\s>]/i.test(s) && size > 3000)) push();
+      cur.push(s); size += s.length;
+    });
+    push();
+    if (!chapters.length) chapters.push({ title: title, html: '<p>This file is empty.</p>' });
+    return { title: t, chapters: chapters };
+  }
+  function docxChapters(zip, title) {
+    var f = zip.file('word/document.xml'); if (!f) throw new Error('docx');
+    return f.async('string').then(function (xml) {
+      var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', doc = new DOMParser().parseFromString(xml, 'application/xml');
+      if (doc.getElementsByTagName('parsererror').length) throw new Error('docx');
+      var ps = doc.getElementsByTagNameNS(W, 'p'), chapters = [], cur = { title: title, html: '' }, count = 0;
+      function on(rpr, tag) { var e = rpr && rpr.getElementsByTagNameNS(W, tag)[0]; if (!e) return false; var v = e.getAttributeNS(W, 'val'); return v !== '0' && v !== 'false'; }
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i], runs = p.getElementsByTagNameNS(W, 'r'), html = '', plain = '';
+        for (var j = 0; j < runs.length; j++) {
+          var r = runs[j], rpr = r.getElementsByTagNameNS(W, 'rPr')[0], tx = '';
+          for (var c = r.firstChild; c; c = c.nextSibling) {
+            if (c.nodeType !== 1) continue;
+            if (c.localName === 't') tx += xe(xclean(c.textContent || ''));
+            else if (c.localName === 'tab') tx += '&#160;&#160;&#160;&#160;';
+            else if (c.localName === 'br') tx += '<br/>';
+          }
+          plain += tx.replace(/<[^>]+>/g, '');
+          if (!tx) continue;
+          if (on(rpr, 'b')) tx = '<b>' + tx + '</b>';
+          if (on(rpr, 'i')) tx = '<i>' + tx + '</i>';
+          html += tx;
+        }
+        if (!plain.trim()) continue;
+        var ps0 = p.getElementsByTagNameNS(W, 'pStyle')[0], st = ps0 ? String(ps0.getAttributeNS(W, 'val') || '') : '', hm = /^heading\s*(\d)$/i.exec(st), isTitle = /^title$/i.test(st);
+        var lv = hm ? Number(hm[1]) : (isTitle ? 1 : 0);
+        if (lv === 1 || (count > 150 && !lv)) { if (cur.html) chapters.push(cur); cur = { title: lv ? plain.trim().slice(0, 80) : title + ' (' + (chapters.length + 1) + ')', html: '' }; count = 0; }
+        cur.html += lv ? '<h' + Math.min(4, lv + 1) + '>' + html + '</h' + Math.min(4, lv + 1) + '>' : '<p>' + html + '</p>';
+        count++;
+      }
+      if (cur.html) chapters.push(cur);
+      if (!chapters.length) chapters.push({ title: title, html: '<p>No text was found in this file.</p>' });
+      return chapters;
+    });
+  }
+  function fb2Chapters(xml, title) {
+    var doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('fb2');
+    function txt(el) { return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+    var ti = doc.getElementsByTagName('title-info')[0], bt = txt(ti && ti.getElementsByTagName('book-title')[0]);
+    var an = ti && ti.getElementsByTagName('author')[0];
+    var author = an ? [txt(an.getElementsByTagName('first-name')[0]), txt(an.getElementsByTagName('last-name')[0])].join(' ').trim() : '';
+    function inline(n) {
+      var out = '';
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) out += xe(xclean(c.nodeValue));
+        else if (c.nodeType === 1) {
+          var t = c.localName, inner = inline(c);
+          out += t === 'emphasis' ? '<i>' + inner + '</i>' : t === 'strong' ? '<b>' + inner + '</b>' : t === 'sub' ? '<sub>' + inner + '</sub>' : t === 'sup' ? '<sup>' + inner + '</sup>' : t === 'strikethrough' ? '<s>' + inner + '</s>' : t === 'image' ? '' : inner;
+        }
+      }
+      return out;
+    }
+    function block(n) {
+      var out = '';
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType !== 1) continue;
+        var t = c.localName;
+        if (t === 'p' || t === 'v') out += '<p>' + inline(c) + '</p>';
+        else if (t === 'text-author') out += '<p><i>' + inline(c) + '</i></p>';
+        else if (t === 'empty-line') out += '<p>&#160;</p>';
+        else if (t === 'subtitle') out += '<h3>' + inline(c) + '</h3>';
+        else if (t === 'title') out += '<h2>' + xe(txt(c)) + '</h2>';
+        else if (t === 'epigraph' || t === 'cite' || t === 'annotation') out += '<blockquote>' + block(c) + '</blockquote>';
+        else if (t === 'section' || t === 'poem' || t === 'stanza') out += block(c);
+      }
+      return out;
+    }
+    var chapters = [], bodies = doc.getElementsByTagName('body');
+    for (var b = 0; b < bodies.length; b++) {
+      var secs = [].slice.call(bodies[b].childNodes).filter(function (n) { return n.nodeType === 1 && n.localName === 'section'; });
+      if (!secs.length) { var h = block(bodies[b]); if (h) chapters.push({ title: bt || title, html: h }); continue; }
+      secs.forEach(function (s, i) {
+        var tt = [].slice.call(s.childNodes).filter(function (n) { return n.nodeType === 1 && n.localName === 'title'; })[0];
+        chapters.push({ title: txt(tt) || 'Section ' + (chapters.length + 1), html: block(s) });
+      });
+    }
+    chapters = chapters.filter(function (c) { return c.html; });
+    if (!chapters.length) chapters.push({ title: title, html: '<p>No text was found in this file.</p>' });
+    return { title: bt, author: author, chapters: chapters };
+  }
+  function natCmp(a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); }
+  function cbzInfo(zip, title) {
+    var names = Object.keys(zip.files).filter(function (n) { return !zip.files[n].dir && /\.(jpe?g|png|gif|webp)$/i.test(n) && !/(^|\/)(__MACOSX|\.)/.test(n); }).sort(natCmp);
+    if (!names.length) throw new Error('cbz');
+    var MT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' }, images = [], chapters = [];
+    var chain = Promise.resolve();
+    names.forEach(function (n, i) {
+      chain = chain.then(function () { return zip.file(n).async('uint8array'); }).then(function (data) {
+        var ext = n.split('.').pop().toLowerCase(), nm = 'images/p' + String(i + 1).padStart(4, '0') + '.' + ext;
+        images.push({ name: nm, data: data, type: MT[ext] || 'image/jpeg' });
+        chapters.push({ title: 'Page ' + (i + 1), html: '<div style="text-align:center"><img src="' + nm + '" alt="Page ' + (i + 1) + '" style="max-width:100%;max-height:92vh;display:block;margin:0 auto"/></div>' });
+      });
+    });
+    return chain.then(function () { return { chapters: chapters, images: images, cover: true }; });
+  }
+  function buildEpub(info) {
+    var Z = new window.JSZip(), uidv = 'urn:uuid:' + uid(), items = '', spine = '', navs = '', ncx = '';
+    Z.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+    Z.file('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+    info.chapters.forEach(function (c, i) {
+      var fn = 'c' + (i + 1) + '.xhtml', t = xe(xclean(c.title || ('Part ' + (i + 1))));
+      Z.file('OEBPS/' + fn, '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"/><title>' + t + '</title></head><body>' + c.html + '</body></html>');
+      items += '<item id="c' + (i + 1) + '" href="' + fn + '" media-type="application/xhtml+xml"/>';
+      spine += '<itemref idref="c' + (i + 1) + '"/>';
+      navs += '<li><a href="' + fn + '">' + t + '</a></li>';
+      ncx += '<navPoint id="n' + (i + 1) + '" playOrder="' + (i + 1) + '"><navLabel><text>' + t + '</text></navLabel><content src="' + fn + '"/></navPoint>';
+    });
+    var cover = '';
+    (info.images || []).forEach(function (im, i) {
+      Z.file('OEBPS/' + im.name, im.data);
+      items += '<item id="img' + i + '" href="' + im.name + '" media-type="' + im.type + '"' + (i === 0 && info.cover ? ' properties="cover-image"' : '') + '/>';
+      if (i === 0 && info.cover) cover = '<meta name="cover" content="img0"/>';
+    });
+    var title = xe(xclean(info.title || 'Untitled'));
+    Z.file('OEBPS/nav.xhtml', '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><meta charset="utf-8"/><title>' + title + '</title></head><body><nav epub:type="toc"><ol>' + navs + '</ol></nav></body></html>');
+    Z.file('OEBPS/toc.ncx', '<?xml version="1.0" encoding="utf-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="' + uidv + '"/></head><docTitle><text>' + title + '</text></docTitle><navMap>' + ncx + '</navMap></ncx>');
+    Z.file('OEBPS/content.opf', '<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bid">' + uidv + '</dc:identifier><dc:title>' + title + '</dc:title><dc:language>en</dc:language>' + (info.author ? '<dc:creator>' + xe(xclean(info.author)) + '</dc:creator>' : '') + cover + '</metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>' + items + '</manifest><spine toc="ncx">' + spine + '</spine></package>');
+    return Z.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' });
+  }
+  function convertDoc(file, kind) {
+    var base = String(file.name || 'Book').replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || 'Book';
+    return loadScript(LIB.jszip).then(function () {
+      if (kind === 'txt') return readText(file).then(function (t) { return { title: base, chapters: txtChapters(t, base) }; });
+      if (kind === 'md') return readText(file).then(function (t) { return { title: base, chapters: mdChapters(t, base) }; });
+      if (kind === 'html') return readText(file).then(function (t) { var r = htmlChapters(t, base); return { title: r.title || base, chapters: r.chapters }; });
+      if (kind === 'fb2') return readText(file).then(function (t) { var r = fb2Chapters(t, base); return { title: r.title || base, author: r.author, chapters: r.chapters }; });
+      if (kind === 'docx') return file.arrayBuffer().then(function (b) { return window.JSZip.loadAsync(b); }).then(function (z) { return docxChapters(z, base); }).then(function (ch) { return { title: base, chapters: ch }; });
+      if (kind === 'cbz') return file.arrayBuffer().then(function (b) { return window.JSZip.loadAsync(b); }).then(function (z) { return cbzInfo(z, base); }).then(function (r) { r.title = base; return r; });
+      throw new Error('kind');
+    }).then(buildEpub).then(function (blob) { return new File([blob], base + '.epub', { type: 'application/epub+zip' }); });
+  }
+
   function addFiles(files) {
     if (!files.length) return;
     var run = shelfLoaded ? Promise.resolve() : loadShelf();
@@ -3034,15 +3308,18 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
           if (!kind) { bad++; return; }
           var id = f.name + ':' + f.size;
           if (books[id]) { got.push(books[id]); return; }
-          var m = newMeta(f.name, f.size, kind);
-          books[id] = m; got.push(m);
-          return libPut(m, f).then(function () { queueEnrich(m, f); });
+          var m = newMeta(f.name, f.size, kind === 'pdf' ? 'pdf' : 'epub');
+          var prep = (kind === 'epub' || kind === 'pdf') ? Promise.resolve(f) : (toast('Getting “' + m.title + '” ready…'), convertDoc(f, kind));
+          return prep.then(function (file) {
+            books[id] = m; got.push(m);
+            return libPut(m, file).then(function () { queueEnrich(m, file); });
+          }).catch(function () { bad++; });
         });
       });
       return chain;
     }).then(function () {
       renderShelf();
-      if (bad && !got.length) toast('Choose .epub or .pdf files.');
+      if (bad && !got.length) toast('That file could not be added. It may be damaged or in a format the app cannot read.');
       else if (got.length === 1) openBook(got[0].id);
       else if (got.length) toast(got.length + ' books added.' + (bad ? ' ' + bad + ' skipped.' : ''));
     });
@@ -3185,7 +3462,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
 
   /* ---------- Turning pages ---------- */
   function goPrev() { touchAct(); if (settings.pageSound) pageSound(); if (bookKind === 'epub' && rendition) rendition.prev(); else if (bookKind === 'pdf') pdfScrollBy(-1); }
-  function goNext() { touchAct(); addStat('pg', 1); if (settings.pageSound) pageSound(); if (bookKind === 'epub' && rendition) rendition.next(); else if (bookKind === 'pdf') pdfScrollBy(1); }
+  function goNext() { touchAct(); if (settings.pageSound) pageSound(); if (bookKind === 'epub' && rendition) rendition.next(); else if (bookKind === 'pdf') pdfScrollBy(1); }
   var lastGesture = 0;
   function tapAt(frac) {
     if (Date.now() - lastGesture < 350) return;
@@ -3408,12 +3685,27 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     $('selBar').hidden = false;
     $('selDel').hidden = !existing;
     $('selDefine').hidden = !sel || !cleanWord(sel.text);
-    $('selColors').hidden = bookKind === 'pdf';
+    $('selColors').hidden = false;
     $('selPin').hidden = bookKind !== 'epub';
     var hh = existing && sel && sel.id ? highlights.filter(function (x) { return x.id === sel.id; })[0] : null;
     $('selPrev').hidden = !(hh && hh.note); $('selPrev').textContent = hh && hh.note ? '✎ ' + hh.note : '';
     $('selPin').textContent = hh && hh.note ? 'Edit note' : 'Pin note';
     setChrome(false);
+    selMoreSet(!!existing);
+  }
+  function selMoreSet(on) {
+    $('selMore').hidden = !on; $('selMoreBtn').setAttribute('aria-expanded', String(!!on)); placeSelBar();
+  }
+  function placeSelBar() {
+    var bar = $('selBar'); if (bar.hidden) return;
+    var rr = $('rdr').getBoundingClientRect(), r = sel && sel.rect, bw = bar.offsetWidth, bh = bar.offsetHeight, left, top;
+    if (r) {
+      left = (r.left + r.right) / 2 - bw / 2; top = r.top - bh - 14;
+      if (top < rr.top + 64) top = r.bottom + 40;
+    } else { left = rr.left + (rr.width - bw) / 2; top = rr.bottom - bh - 60; }
+    left = Math.min(Math.max(left, rr.left + 8), rr.right - bw - 8);
+    top = Math.min(Math.max(top, rr.top + 56), rr.bottom - bh - 16);
+    bar.style.left = Math.round(left - rr.left) + 'px'; bar.style.top = Math.round(top - rr.top) + 'px';
   }
   function clearSel() {
     sel = null; quoteText = ''; hideDef();
@@ -3431,7 +3723,43 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   function applyHighlights() { highlights.forEach(drawHighlight); }
   function applyHighlightColors() { /* theme-independent colours, nothing to redo */ }
   function saveHl() { lsSet(hlKey(), JSON.stringify(highlights)); }
+  function pdfPaintPage(n) {
+    var box = pdfBoxes[n - 1]; if (!box) return;
+    var layer = box.querySelector('.hlLayer'); if (!layer) return;
+    layer.textContent = '';
+    highlights.forEach(function (h) {
+      if (!h.rects) return;
+      h.rects.forEach(function (r) {
+        if (r.p !== n) return;
+        var d = document.createElement('div');
+        d.style.cssText = 'position:absolute;left:' + r.x * 100 + '%;top:' + r.y * 100 + '%;width:' + r.w * 100 + '%;height:' + r.h * 100 + '%;background:' + (HL[h.color] || HL.yellow) + ';opacity:.4;mix-blend-mode:multiply;border-radius:2px';
+        layer.appendChild(d);
+      });
+    });
+  }
+  function pdfPaintAll() { Object.keys(pdfRendered).forEach(function (k) { if (pdfRendered[k] === 'done') pdfPaintPage(Number(k)); }); }
+  function collectPdfRects(range) {
+    var out = [], list = range.getClientRects(), lo = Math.max(1, pdfPage - 3), hi = Math.min(pdfBoxes.length, pdfPage + 3), i, n;
+    for (i = 0; i < list.length; i++) {
+      var r = list[i]; if (r.width < 1 || r.height < 1) continue;
+      var cy = (r.top + r.bottom) / 2;
+      for (n = lo; n <= hi; n++) {
+        var b = pdfBoxes[n - 1].getBoundingClientRect();
+        if (cy >= b.top && cy <= b.bottom && b.width > 0) { out.push({ p: n, x: (r.left - b.left) / b.width, y: (r.top - b.top) / b.height, w: r.width / b.width, h: r.height / b.height }); break; }
+      }
+    }
+    return out;
+  }
+  function addPdfHighlight(color) {
+    if (!sel || !sel.pdfRects || !sel.pdfRects.length) { toast('Could not mark that text. Try selecting it again.'); return; }
+    var p = curPct(), pg = sel.pdfRects[0].p;
+    var h = { id: uid(), page: pg, rects: sel.pdfRects, text: sel.text, color: color, at: Date.now(), pct: p != null ? Math.round(p * 10) / 10 : 0, label: 'Page ' + pg };
+    highlights.push(h); saveHl(); pdfPaintAll();
+    var filed = fileQuote(h.text, 'highlight', 'Page ' + pg); clearSel();
+    toast(filed ? 'Highlighted, and filed in your Commonplace Book.' : 'Highlighted.');
+  }
   function addHighlight(color) {
+    if (sel && bookKind === 'pdf') { addPdfHighlight(color); return; }
     if (!sel || !sel.cfi || bookKind !== 'epub') return;
     var p = curPct();
     var h = { id: uid(), cfi: sel.cfi, text: sel.text, color: color, at: Date.now(), pct: p != null ? Math.round(p * 10) / 10 : 0, label: epubLabel || '' };
@@ -3441,6 +3769,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     var h = highlights.filter(function (x) { return x.id === id; })[0]; if (!h) return;
     try { if (rendition) { rendition.annotations.remove(h.cfi, 'highlight'); rendition.annotations.remove(h.cfi, 'underline'); } } catch (e) {}
     highlights = highlights.filter(function (x) { return x.id !== id; }); saveHl();
+    if (bookKind === 'pdf') pdfPaintAll();
   }
   function recolor(id, color) {
     var h = highlights.filter(function (x) { return x.id === id; })[0]; if (!h) return;
@@ -3470,11 +3799,35 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     var s = spotLabel(); fileQuote(t, 'note', s); clearSel(); openSheet('notes');
     appendNote('> ' + t.replace(/\s+/g, ' ') + (s ? '\n— ' + s : '') + '\n\n');
   });
+  $('selMoreBtn').addEventListener('click', function () { selMoreSet($('selMore').hidden); });
+  $('selQuote').addEventListener('click', function () {
+    var t = sel && sel.text; if (!t) return;
+    var ok = fileQuote(t, 'quote', spotLabel()); clearSel();
+    toast(ok ? 'Saved to your Commonplace Book.' : 'Not saved. It is very short, or already in your Commonplace.');
+  });
+  $('selFind').addEventListener('click', function () {
+    var t = sel && sel.text; if (!t) return;
+    $('sQ').value = t.slice(0, 60); clearSel(); openSheet('search'); runSearch();
+  });
+  $('selSpeak').addEventListener('click', function () {
+    var t = sel && sel.text; if (!t) return;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') { toast('Read aloud is not available on this phone.'); return; }
+    try { synth.cancel(); var u = new SpeechSynthesisUtterance(t.slice(0, 3000)); u.rate = readRate || 1; synth.speak(u); } catch (e) {}
+    clearSel();
+  });
+  $('selShare').addEventListener('click', function () {
+    var t = sel && sel.text; if (!t) return;
+    var msg = '“' + t + '”' + (bookTitle ? ' — ' + bookTitle : '');
+    if (navigator.share) { navigator.share({ text: msg }).catch(function () {}); }
+    else Promise.resolve(copyText(msg)).then(function (ok) { toast(ok ? 'Copied.' : 'Could not share.'); });
+    clearSel();
+  });
   $('selDefine').addEventListener('click', function () {
     var w = sel && cleanWord(sel.text); if (w) showDefine(w, sel.rect);
   });
   $('selTrans').addEventListener('click', function () {
     var t = sel && sel.text; if (!t) return;
+    if (navigator.onLine === false) { toast('Translate needs internet.'); return; }
     window.open('https://translate.google.com/?sl=auto&tl=en&op=translate&text=' + encodeURIComponent(t.slice(0, 800)), '_blank', 'noopener');
   });
   $('selAsk').addEventListener('click', function () {
@@ -3650,6 +4003,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     tl.style.width = Math.floor(vp.width) + 'px'; tl.style.height = Math.floor(vp.height) + 'px';
     var lib = pdfjs();
     if (!lib || typeof lib.renderTextLayer !== 'function') return;
+    try { tl.style.setProperty('--scale-factor', String(vp.scale)); } catch (e) {}
     try { lib.renderTextLayer({ textContentSource: page.streamTextContent(), container: tl, viewport: vp, textDivs: [] }); } catch (e) {}
   }
 
@@ -3731,7 +4085,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
         var box = document.createElement('div'); box.className = 'pdfpg'; box.setAttribute('data-p', String(i));
         box.style.width = w + 'px'; box.style.height = h + 'px';
         var cv = document.createElement('canvas'), tl = document.createElement('div'); tl.className = 'textLayer';
-        box.appendChild(cv); box.appendChild(tl); frag.appendChild(box); pdfBoxes.push(box);
+        var hl = document.createElement('div'); hl.className = 'hlLayer'; box.appendChild(cv); box.appendChild(hl); box.appendChild(tl); frag.appendChild(box); pdfBoxes.push(box);
       }
       row.appendChild(frag);
       pdfObs = new IntersectionObserver(function (es) {
@@ -3765,7 +4119,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
         if (doc !== pdfDoc || token !== pdfBuiltFor) return;
         try { if (settings.tint) tintCanvas(ctx, cv.width, cv.height); } catch (e) {}
         try { drawTextLayer(page, vp, tl); } catch (e) {}
-        pdfRendered[n] = 'done';
+        pdfRendered[n] = 'done'; pdfPaintPage(n);
         Object.keys(pdfRendered).forEach(function (k) {
           var kk = Number(k);
           if (Math.abs(kk - pdfPage) > 5 && pdfRendered[k] === 'done' && pdfBoxes[kk - 1]) {
@@ -3882,7 +4236,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     if (!readerOpen || bookKind !== 'pdf') return;
     try {
       var s = window.getSelection(), t = String(s).replace(/\s+/g, ' ').trim();
-      if (t && s.anchorNode && $('pdfRow').contains(s.anchorNode)) { sel = { text: t, rect: selRectMain() }; quoteText = t; showSelBar(false); maybeDefine(); }
+      if (t && s.anchorNode && $('pdfRow').contains(s.anchorNode)) { sel = { text: t, rect: selRectMain(), pdfRects: collectPdfRects(s.getRangeAt(0)) }; quoteText = t; showSelBar(false); maybeDefine(); }
     } catch (e) {}
   }, 250));
 
@@ -4520,6 +4874,22 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   function touchAct() { lastAct = Date.now(); }
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { $('rdr').addEventListener(ev, touchAct, { passive: true }); });
   setInterval(function () { if (readerOpen && !document.hidden && Date.now() - lastAct < 180000) addStat('rs', 15); }, 15000);
+
+  /* pages read: a page counts once it has stayed on screen for a few seconds */
+  var pgRead = {}, pgFor = null, pgCand = 0, pgAt = 0;
+  setInterval(function () {
+    if (!readerOpen || document.hidden || !bookId) return;
+    if (pgFor !== bookId) { pgFor = bookId; pgRead = jget('clandestine:pgread:' + bookId, {}); pgCand = 0; }
+    var tot = 0, cur = 0;
+    if (bookKind === 'pdf') { tot = pdfDoc ? pdfDoc.numPages : 0; cur = pdfPage; }
+    else if (locReady && book && book.locations) { tot = book.locations.total || (book.locations.length ? book.locations.length() : 0); cur = epubFrac != null && tot ? Math.min(tot, Math.floor(epubFrac * tot) + 1) : 0; }
+    if (!cur || !tot) return;
+    if (cur !== pgCand) { pgCand = cur; pgAt = Date.now(); return; }
+    if (Date.now() - pgAt >= 4000 && !pgRead[cur] && Date.now() - lastAct < 180000) {
+      pgRead[cur] = 1; lsSet('clandestine:pgread:' + bookId, JSON.stringify(pgRead)); addStat('pg', 1);
+      var bm = books[bookId]; if (bm) { bm.pgread = Object.keys(pgRead).length; bm.pgtotal = tot; touchMeta({}); }
+    }
+  }, 1000);
   function activeDay(k) { var r = stats.days[k]; return !!r && ((r.rs || 0) >= 300 || (r.ws || 0) >= 50); }
   function streakInfo() {
     var d = new Date(), n = 0, today = activeDay(dk(d));
@@ -4537,20 +4907,28 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     var host = $('statsBody'); if (!host) return; host.textContent = '';
     var today = dayRec(dk()), st = streakInfo();
     var grid = mk('div', 'statgrid');
-    [[Math.round((today.rs || 0) / 60), 'min read today'], [fmt(today.ws || 0), 'words written today'], [st.n, st.n === 1 ? 'day in a row' : 'days in a row']].forEach(function (x) {
+    [[fmt(today.pg || 0), 'pages read today'], [Math.round((today.rs || 0) / 60), 'min read today'], [st.n, st.n === 1 ? 'day in a row' : 'days in a row']].forEach(function (x) {
       var c = mk('div', 'stat'); c.appendChild(mk('b', '', String(x[0]))); c.appendChild(mk('span', '', x[1])); grid.appendChild(c);
     });
     host.appendChild(grid);
     host.appendChild(mk('p', 'note', st.today ? 'Today counts toward your streak.' : (st.n ? 'Read 5 minutes or write 50 words today to keep your streak.' : 'Read 5 minutes or write 50 words to start a streak.')));
-    var lab = mk('div', 'lbl', 'Minutes read, last 7 days'); host.appendChild(lab);
+    var lab = mk('div', 'lbl', 'Pages read, last 7 days'); host.appendChild(lab);
     var wk = mk('div', 'wk'), vals = [], d = new Date(), mx = 1, words = 0;
-    for (var i = 6; i >= 0; i--) { var dd = new Date(d); dd.setDate(d.getDate() - i); var r = stats.days[dk(dd)] || {}; var m = Math.round((r.rs || 0) / 60); vals.push({ m: m, l: dd.toLocaleDateString(undefined, { weekday: 'narrow' }) }); mx = Math.max(mx, m); words += r.ws || 0; }
+    for (var i = 6; i >= 0; i--) { var dd = new Date(d); dd.setDate(d.getDate() - i); var r = stats.days[dk(dd)] || {}; var m = r.pg || 0; vals.push({ m: m, l: dd.toLocaleDateString(undefined, { weekday: 'narrow' }) }); mx = Math.max(mx, m); words += r.ws || 0; }
     vals.forEach(function (v) {
-      var col = mk('div'), bar = mk('i'); bar.style.height = Math.max(2, Math.round(v.m / mx * 64)) + 'px'; bar.title = v.m + ' min';
+      var col = mk('div'), bar = mk('i'); bar.style.height = Math.max(2, Math.round(v.m / mx * 64)) + 'px'; bar.title = v.m + ' pages';
       col.appendChild(mk('span', '', String(v.m))); col.appendChild(bar); col.appendChild(mk('span', '', v.l)); wk.appendChild(col);
     });
     host.appendChild(wk);
     host.appendChild(mk('p', 'note', fmt(words) + ' words written in the last 7 days.'));
+    var bl = Object.keys(books).map(function (k) { return books[k]; }).filter(function (b) { return b && b.pgread; }).sort(function (a, b) { return (b.opened || 0) - (a.opened || 0); }).slice(0, 6);
+    if (bl.length) {
+      host.appendChild(mk('div', 'lbl', 'By book'));
+      bl.forEach(function (b) {
+        var row = mk('div', 'goalrow'), est = b.kind === 'epub' ? ' (about)' : '';
+        row.appendChild(mk('b', '', b.title)); row.appendChild(mk('span', '', fmt(b.pgread) + ' of ' + fmt(b.pgtotal || b.pgread) + ' pages' + est)); host.appendChild(row);
+      });
+    }
     var totalSec = 0; Object.keys(stats.days).forEach(function (k) { totalSec += stats.days[k].rs || 0; });
     var yr = new Date().getFullYear(), fin = Object.keys(stats.done).filter(function (k) { return new Date(stats.done[k]).getFullYear() === yr; }).length;
     host.appendChild(mk('div', 'lbl', 'Books in ' + yr));

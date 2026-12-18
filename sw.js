@@ -1,11 +1,17 @@
 /* Clandestine service worker: keeps the app working offline. */
-var SHELL = 'clandestine-shell-v16';
+var SHELL = 'clandestine-shell-v17';
 var RUNTIME = 'clandestine-runtime-v1';
 var FILES = ['./', 'index.html', 'app/shell.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+var VENDOR = ['vendor/jszip.min.js', 'vendor/pdf.js', 'vendor/pdf.worker.js', 'vendor/epub.min.js'];
 var CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'api.fontshare.com', 'cdn.fontshare.com'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(SHELL).then(function (c) {
+    return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })).then(function () {
+      /* reading libraries are kept on the phone so books open offline; a missing one must not break install */
+      return Promise.all(VENDOR.map(function (f) { return c.add(new Request(f, { cache: 'reload' })).catch(function () {}); }));
+    });
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(
