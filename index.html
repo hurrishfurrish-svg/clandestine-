@@ -751,20 +751,62 @@ body.tabpage #dPTitle { font: 700 32px/1.1 var(--font-ui); letter-spacing: -.025
 body.tabpage .drawer .dphead { padding: 0 0 8px; min-height: 48px; }
 body.tabpage .drawer .dbody { padding-bottom: 20px; }
 @media (prefers-reduced-motion: reduce) { .rdr:not([hidden]), .rdr.out, .app[data-mode] > *, .rpop, .nds, .ndv, body.tabpage .drawer { animation: none !important; transition: none !important; } }
+/* v17 */
+.stats[data-only="write"] { display: none !important; }
+.edicon { padding: 0; width: 44px; justify-content: center; margin-left: 6px; }
+.edicon .ii { width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid currentColor; display: grid; place-items: center; font: italic 600 14px/1 Georgia, serif; }
+.rwd .rbars { flex: none; }
+.rwd i { display: none; }
+.edbub { position: fixed; z-index: 90; width: 252px; padding: 6px 16px 8px; border-radius: 18px; border: 1px solid var(--glass-line); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); box-shadow: 0 14px 34px rgba(15,27,56,.22); color: var(--ink); font-family: var(--font-ui); opacity: 0; transform: scale(.92); transform-origin: var(--ax, 50%) 0; transition: opacity .4s ease, transform .14s cubic-bezier(.2,.8,.2,1); }
+.edbub.open { opacity: 1; transform: none; transition: opacity .12s ease, transform .14s cubic-bezier(.2,.8,.2,1); }
+.edbub .rpr:first-child { border-top: 0; }
+#edVeil { z-index: 89; background: transparent; }
+.exs { max-height: 86vh; overflow-y: auto; padding-bottom: 20px; }
+.exh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.exseg { display: flex; border-radius: 16px; background: rgba(15,27,56,.07); padding: 3px; }
+.exseg button { border: 0; background: transparent; color: var(--ink); font: 600 13px/1 var(--font-ui); padding: 7px 12px; border-radius: 13px; cursor: pointer; }
+.exseg button.on { background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #EAF6FF; }
+.exg { font: 700 12px/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+.exr { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 54px; padding: 0 4px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; cursor: pointer; font-family: var(--font-ui); }
+.exr b { width: 46px; height: 34px; border-radius: 9px; background: rgba(15,27,56,.07); display: grid; place-items: center; font: 800 12px/1 var(--font-ui); letter-spacing: .04em; color: #1E2F55; flex: none; }
+.exr span { display: flex; flex-direction: column; gap: 2px; }
+.exr i { font-style: normal; font-weight: 600; font-size: 16px; }
+.exr em { font-style: normal; font-size: 13px; color: var(--muted); }
+.exg + .exr { border-top: 0; }
+body.editing .col > main.sheet { animation: pushIn .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes pushIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+body.dhome .dhv { animation: popIn .3s cubic-bezier(.2,.8,.2,1); }
+@keyframes popIn { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .edbub, body.editing .col > main, body.dhome .dhv { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="app" id="app" data-mode="write">
     <div class="dscrim" id="dScrim"></div>
-    <div class="ndv" id="ndv" hidden></div>
-  <div class="nds ui" id="nds" role="dialog" aria-label="New draft" hidden>
-    <div class="ndh"></div>
-    <div class="ndt">New draft</div>
-    <div class="nds2">Give it a name now or leave it blank.</div>
-    <input type="text" id="ndTitle" placeholder="Untitled" maxlength="120" autocomplete="off">
-    <div class="ndk" id="ndKinds"><button type="button" class="on" data-k="Story">Story</button><button type="button" data-k="Poem">Poem</button><button type="button" data-k="Essay">Essay</button><button type="button" data-k="Notes">Notes</button></div>
-    <div class="ndb"><button type="button" class="ndc" id="ndCancel">Cancel</button><button type="button" class="ndg" id="ndCreate">Create draft</button></div>
-  </div>
+  <div class="ndv" id="edVeil" hidden></div>
+    <div class="edbub ui" id="edBub" role="dialog" aria-label="Draft numbers" hidden>
+      <div class="rpr"><span>Words</span><b id="bbW">0</b></div>
+      <div class="rpr"><span>Characters</span><b id="bbC">0</b></div>
+      <div class="rpr"><span>Without spaces</span><b id="bbN">0</b></div>
+      <div class="rpr"><span>Sentences</span><b id="bbS">0</b></div>
+      <div class="rpr"><span>Reading time</span><b id="bbR">0</b></div>
+      <div class="rpr"><span>Saved</span><b id="bbV">-</b></div>
+    </div>
+    <div class="ndv" id="exv" hidden></div>
+    <div class="nds exs ui" id="exs" role="dialog" aria-label="Export" hidden>
+      <div class="ndh"></div>
+      <div class="exh"><div class="ndt">Export</div><div class="exseg" id="exSeg"><button type="button" class="on" data-s="whole">Whole draft</button><button type="button" data-s="sel">Selection</button></div></div>
+      <div class="exg">Picture</div>
+      <button type="button" class="exr" data-f="png"><b>PNG</b><span><i>PNG image</i><em>Sharp, keeps the page colour</em></span></button>
+      <button type="button" class="exr" data-f="jpg"><b>JPG</b><span><i>JPG image</i><em>Smaller file, good for sharing</em></span></button>
+      <div class="exg">Document</div>
+      <button type="button" class="exr" data-f="pdf"><b>PDF</b><span><i>PDF</i><em>Pages ready to print</em></span></button>
+      <button type="button" class="exr" data-f="docx"><b>DOCX</b><span><i>Word</i><em>Opens in Word and Docs</em></span></button>
+      <div class="exg">Text</div>
+      <button type="button" class="exr" data-f="txt"><b>TXT</b><span><i>Plain text</i><em>Just the words</em></span></button>
+      <button type="button" class="exr" data-f="md"><b>MD</b><span><i>Markdown</i><em>Keeps the title as a heading</em></span></button>
+      <button type="button" class="exr" data-f="html"><b>HTML</b><span><i>Web page</i><em>One file, opens anywhere</em></span></button>
+    </div>
     <aside class="drawer ui" id="drawer" aria-label="Menu" aria-hidden="true">
       <div class="dhead">
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1152,6 +1194,8 @@ body.tabpage .drawer .dbody { padding-bottom: 20px; }
         <button class="hamb" type="button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <button class="edback ui" type="button" id="edBack" aria-label="Back to drafts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Drafts</button>
         <button class="edback edtools ui" type="button" id="edTools" aria-label="Writing tools"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Tools</button>
+        <button class="edback edtools ui edicon" type="button" id="edInfo" aria-label="Draft numbers" aria-haspopup="dialog"><span class="ii" aria-hidden="true">i</span></button>
+        <button class="edback edtools ui edicon" type="button" id="edExport" aria-label="Export" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
       <div class="meta">
@@ -1243,7 +1287,7 @@ body.tabpage .drawer .dbody { padding-bottom: 20px; }
 <div class="rdr ui" id="rdr" hidden>
   <div class="rtopbar" id="rTop">
     <button class="ib" type="button" id="rBack" aria-label="Back to library"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="rtw"><div class="rt" id="rTitle">Book</div><button type="button" class="rwd" id="rWords" aria-haspopup="dialog" aria-label="Reading numbers"><span id="rWordsN">0 words</span><i aria-hidden="true">i</i></button></div>
+    <div class="rtw"><div class="rt" id="rTitle">Book</div><button type="button" class="rwd" id="rWords" aria-haspopup="dialog" aria-label="Reading numbers"><span id="rWordsN">0 words</span><svg class="rbars" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 20V11M12 20V5M18 20v-7"/></svg></button></div>
     <button class="ib" type="button" id="rSearchBtn" aria-label="Search in this book"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="ib" type="button" id="rMark" aria-label="Bookmark this page" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
     <button class="ib" type="button" id="rAaBtn" aria-label="Text and page settings">Aa</button>
@@ -1651,6 +1695,7 @@ body.tabpage .drawer .dbody { padding-bottom: 20px; }
   bodyEl.addEventListener('input', function () { updateStats(); queueSave(); });
   titleEl.addEventListener('input', queueSave);
   document.addEventListener('selectionchange', function () { if (document.activeElement === bodyEl) updateStats(); });
+
 
   /* ---------- Mode + panels ---------- */
   var mode = 'write';
@@ -4858,6 +4903,159 @@ body.tabpage .drawer .dbody { padding-bottom: 20px; }
   });
   renderDrafts();
 
+  /* ---------- Editor: numbers bubble + export (v17) ---------- */
+  var bubT = 0;
+  function bubOpen() {
+    var t = bodyEl.value, c = counts(t);
+    var sent = (t.match(/[^.!?\n]+[.!?]+(\s|$)|[^.!?\n]+$/g) || []).filter(function (x) { return /\S/.test(x); }).length;
+    $('bbW').textContent = fmt(c.words); $('bbC').textContent = fmt(c.chars); $('bbN').textContent = fmt(c.noSp);
+    $('bbS').textContent = fmt(sent); $('bbR').textContent = dur(c.words, 238);
+    $('bbV').textContent = ($('saved').textContent || '-').replace(/^Saved\s*/i, '') || '-';
+    var r = $('edInfo').getBoundingClientRect(), bub = $('edBub');
+    bub.style.top = Math.round(r.bottom + 10) + 'px';
+    bub.style.left = Math.max(12, Math.min(window.innerWidth - 264, Math.round(r.left + r.width / 2 - 132))) + 'px';
+    bub.style.setProperty('--ax', Math.round(r.left + r.width / 2 - parseFloat(bub.style.left)) + 'px');
+    $('edVeil').hidden = false; bub.hidden = false; void bub.offsetWidth; bub.classList.add('open');
+    clearTimeout(bubT); bubT = setTimeout(bubClose, 3200);
+  }
+  function bubClose() {
+    clearTimeout(bubT); var bub = $('edBub'); if (bub.hidden) return;
+    bub.classList.remove('open'); $('edVeil').hidden = true;
+    setTimeout(function () { if (!bub.classList.contains('open')) bub.hidden = true; }, 420);
+  }
+  $('edInfo').addEventListener('click', function () { if ($('edBub').classList.contains('open')) bubClose(); else bubOpen(); });
+  $('edVeil').addEventListener('pointerdown', function (e) { e.preventDefault(); bubClose(); });
+  $('edVeil').addEventListener('click', bubClose);
+
+  function exOpen() {
+    var a = bodyEl.selectionStart, b = bodyEl.selectionEnd, has = a != null && a !== b;
+    var seg = $('exSeg').querySelectorAll('button');
+    seg[1].disabled = !has; seg[1].style.opacity = has ? '' : '.45';
+    [].forEach.call(seg, function (x) { x.classList.toggle('on', x.getAttribute('data-s') === (has ? 'sel' : 'whole')); });
+    $('exv').hidden = false; $('exs').hidden = false; void $('exs').offsetWidth; $('exv').classList.add('open'); $('exs').classList.add('open'); navPush('exs');
+  }
+  function exHide() {
+    $('exv').classList.remove('open'); $('exs').classList.remove('open');
+    setTimeout(function () { if (!$('exs').classList.contains('open')) { $('exv').hidden = true; $('exs').hidden = true; } }, 260);
+  }
+  function exClose() { if ($('exs').hidden || !$('exs').classList.contains('open')) return; exHide(); navDrop('exs'); }
+  navClosers.exs = function () { exHide(); };
+  $('edExport').addEventListener('click', exOpen);
+  $('exv').addEventListener('click', exClose);
+  [].forEach.call($('exSeg').querySelectorAll('button'), function (b) {
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      [].forEach.call($('exSeg').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+  function exText() {
+    var sel = $('exSeg').querySelector('.on').getAttribute('data-s') === 'sel';
+    var t = sel ? bodyEl.value.slice(bodyEl.selectionStart, bodyEl.selectionEnd) : bodyEl.value;
+    return { title: sel ? '' : titleEl.value.trim(), text: t };
+  }
+  function wrapLines(ctx, text, maxW) {
+    var out = [];
+    String(text).split('\n').forEach(function (para) {
+      if (!para.trim()) { out.push(''); return; }
+      var words = para.split(/\s+/), line = '';
+      words.forEach(function (w) {
+        var t = line ? line + ' ' + w : w;
+        if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function exImage(kind, d) {
+    var W = 1080, pad = 96, size = 38, lh = 62, tsize = 56;
+    var c = document.createElement('canvas'), ctx = c.getContext('2d');
+    ctx.font = size + 'px Lora, Georgia, serif';
+    var lines = wrapLines(ctx, d.text, W - pad * 2);
+    var tl = []; if (d.title) { ctx.font = '600 ' + tsize + 'px Lora, Georgia, serif'; tl = wrapLines(ctx, d.title, W - pad * 2); }
+    var H = pad * 2 + tl.length * (tsize + 14) + (tl.length ? 36 : 0) + lines.length * lh;
+    H = Math.max(H, 600);
+    var maxH = 14000, scale = 1; if (H > maxH) { scale = maxH / H; }
+    c.width = W; c.height = Math.round(H);
+    ctx.fillStyle = '#F7F1E6'; ctx.fillRect(0, 0, W, c.height);
+    ctx.fillStyle = '#0F1B38'; ctx.textBaseline = 'top';
+    var y = pad;
+    if (tl.length) { ctx.font = '600 ' + tsize + 'px Lora, Georgia, serif'; tl.forEach(function (l) { ctx.fillText(l, pad, y); y += tsize + 14; }); y += 36; }
+    ctx.font = size + 'px Lora, Georgia, serif'; ctx.fillStyle = '#1B2745';
+    lines.forEach(function (l) { ctx.fillText(l, pad, y); y += lh; });
+    return new Promise(function (res) { c.toBlob(res, kind === 'jpg' ? 'image/jpeg' : 'image/png', 0.92); });
+  }
+  function pdfAscii(s) {
+    var m = { '\u2018': "'", '\u2019': "'", '\u201C': '"', '\u201D': '"', '\u2013': '-', '\u2014': '-', '\u2026': '...', '\u00A0': ' ' };
+    var o = '';
+    for (var i = 0; i < s.length; i++) { var ch = s[i], code = s.charCodeAt(i); if (m[ch]) o += m[ch]; else if (code < 256 && code >= 32) o += ch; else if (code === 9) o += '  '; else o += '?'; }
+    return o.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  }
+  function exPdf(d) {
+    var PW = 595, PH = 842, M = 64, fs = 12, lh = 18, c = document.createElement('canvas').getContext('2d');
+    c.font = fs + 'px Times New Roman, serif';
+    var lines = [];
+    if (d.title) { lines.push({ t: d.title, b: 1 }); lines.push({ t: '' }); }
+    wrapLines(c, d.text, PW - M * 2).forEach(function (l) { lines.push({ t: l }); });
+    var per = Math.floor((PH - M * 2) / lh), pages = [];
+    for (var i = 0; i < lines.length; i += per) pages.push(lines.slice(i, i + per));
+    if (!pages.length) pages.push([{ t: '' }]);
+    var objs = [], n = 4 + pages.length * 2;
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    var kids = pages.map(function (_, i) { return (4 + i * 2) + ' 0 R'; }).join(' ');
+    objs[2] = '<< /Type /Pages /Kids [' + kids + '] /Count ' + pages.length + ' >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>';
+    var fontB = n; objs[fontB] = '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>';
+    pages.forEach(function (pg, i) {
+      var st = 'BT\n', y = PH - M - fs;
+      pg.forEach(function (l) { st += '/F' + (l.b ? '2 ' + (fs + 3) : '1 ' + fs) + ' Tf 1 0 0 1 ' + M + ' ' + y + ' Tm (' + pdfAscii(l.t) + ') Tj\n'; y -= lh; });
+      st += 'ET';
+      objs[4 + i * 2] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /Font << /F1 3 0 R /F2 ' + fontB + ' 0 R >> >> /Contents ' + (5 + i * 2) + ' 0 R >>';
+      objs[5 + i * 2] = '<< /Length ' + st.length + ' >>\nstream\n' + st + '\nendstream';
+    });
+    var out = '%PDF-1.4\n', off = [];
+    for (var k = 1; k <= fontB; k++) { off[k] = out.length; out += k + ' 0 obj\n' + objs[k] + '\nendobj\n'; }
+    var xr = out.length; out += 'xref\n0 ' + (fontB + 1) + '\n0000000000 65535 f \n';
+    for (k = 1; k <= fontB; k++) out += ('0000000000' + off[k]).slice(-10) + ' 00000 n \n';
+    out += 'trailer\n<< /Size ' + (fontB + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF';
+    var bytes = new Uint8Array(out.length); for (k = 0; k < out.length; k++) bytes[k] = out.charCodeAt(k) & 255;
+    return new Blob([bytes], { type: 'application/pdf' });
+  }
+  function xesc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function exDocx(d) {
+    return loadScript(LIB.jszip).then(function () {
+      var z = new JSZip();
+      var paras = d.text.split('\n').map(function (l) { return '<w:p><w:r><w:t xml:space="preserve">' + xesc(l) + '</w:t></w:r></w:p>'; }).join('');
+      if (d.title) paras = '<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="40"/></w:rPr><w:t xml:space="preserve">' + xesc(d.title) + '</w:t></w:r></w:p>' + paras;
+      z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+      z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      z.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + paras + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>');
+      return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    });
+  }
+  function saveBlob(name, blob) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+  }
+  function exRun(f) {
+    var d = exText();
+    if (!d.text.trim()) { toast('Nothing to export yet.'); return; }
+    var base = safeName(titleEl.value.trim()) || 'draft', name = base + '.' + f, job;
+    if (f === 'txt') job = Promise.resolve(new Blob([(d.title ? d.title + '\n\n' : '') + d.text + '\n'], { type: 'text/plain;charset=utf-8' }));
+    else if (f === 'md') job = Promise.resolve(new Blob([(d.title ? '# ' + d.title + '\n\n' : '') + d.text + '\n'], { type: 'text/markdown;charset=utf-8' }));
+    else if (f === 'html') {
+      var body = d.text.split(/\n{2,}/).map(function (p) { return '<p>' + xesc(p).replace(/\n/g, '<br>') + '</p>'; }).join('\n');
+      job = Promise.resolve(new Blob(['<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + xesc(base) + '</title><style>body{max-width:38rem;margin:2.5rem auto;padding:0 1.2rem;font:19px/1.7 Georgia,serif;color:#1B2745;background:#F7F1E6}h1{font-size:1.8rem}</style></head><body>' + (d.title ? '<h1>' + xesc(d.title) + '</h1>' : '') + body + '</body></html>'], { type: 'text/html;charset=utf-8' }));
+    }
+    else if (f === 'png' || f === 'jpg') job = exImage(f, d);
+    else if (f === 'pdf') job = Promise.resolve(exPdf(d));
+    else if (f === 'docx') job = exDocx(d);
+    toast('Making ' + name + '…');
+    job.then(function (blob) { if (!blob) throw new Error('empty'); saveBlob(name, blob); toast('Saved ' + name); exClose(); })
+      .catch(function () { toast('Could not make that file. Try another format.'); });
+  }
+  [].forEach.call($('exs').querySelectorAll('.exr'), function (b) { b.addEventListener('click', function () { exRun(b.getAttribute('data-f')); }); });
+
   /* --- drafts home (v13) --- */
   var dhFilter = 'all';
   var DSTAT = { progress: 'In progress', revising: 'Revising', published: 'Published' };
@@ -4931,30 +5129,7 @@ body.tabpage .drawer .dbody { padding-bottom: 20px; }
   [].slice.call($('dhChips').querySelectorAll('button')).forEach(function (b) {
     b.addEventListener('click', function () { dhFilter = b.getAttribute('data-f'); renderDraftHome(); });
   });
-  function ndOpen() {
-    $('ndTitle').value = ''; $('ndv').hidden = false; $('nds').hidden = false;
-    void $('nds').offsetWidth; $('ndv').classList.add('open'); $('nds').classList.add('open'); navPush('nd');
-    setTimeout(function () { try { $('ndTitle').focus(); } catch (e) {} }, 320);
-  }
-  function ndHide() {
-    $('ndv').classList.remove('open'); $('nds').classList.remove('open');
-    setTimeout(function () { if (!$('nds').classList.contains('open')) { $('ndv').hidden = true; $('nds').hidden = true; } }, 260);
-  }
-  function ndClose() { if ($('nds').hidden || !$('nds').classList.contains('open')) return; ndHide(); navDrop('nd'); }
-  navClosers.nd = function () { ndHide(); };
-  $('dhNew').addEventListener('click', ndOpen);
-  $('ndv').addEventListener('click', ndClose);
-  $('ndCancel').addEventListener('click', ndClose);
-  [].slice.call($('ndKinds').querySelectorAll('button')).forEach(function (b) {
-    b.addEventListener('click', function () { [].slice.call($('ndKinds').querySelectorAll('button')).forEach(function (x) { x.classList.toggle('on', x === b); }); });
-  });
-  function ndCreate() {
-    var k = $('ndKinds').querySelector('.on'); var t = $('ndTitle').value;
-    var kk = k ? k.getAttribute('data-k') : '';
-    ndHide(); navDrop('nd'); setTimeout(function () { newDraft(t, kk); }, 160);
-  }
-  $('ndCreate').addEventListener('click', ndCreate);
-  $('ndTitle').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ndCreate(); } });
+  $('dhNew').addEventListener('click', function () { newDraft(); });
   $('edBack').addEventListener('click', leaveEditor);
   $('edTools').addEventListener('click', function () { if (drawerOpen) closeDrawer(); else openDrawer(); });
   window.clandestineUI = { writeHome: function () { if (mode !== 'write') setMode('write'); if (isEditing()) leaveEditor(); else showHomeUI(); } };
