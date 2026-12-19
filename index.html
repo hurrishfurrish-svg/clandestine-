@@ -694,9 +694,13 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
 .drawer .dbody { padding: 0 2px 10px; }
 .dmenu .tab b { font-size: 13px; overflow-wrap: anywhere; }
 /* v15 */
-.textLayer ::selection { background: linear-gradient(90deg, rgba(96,165,250,.34), rgba(167,139,250,.32), rgba(244,114,182,.30)); color: transparent; }
-::selection { background: rgba(120,160,250,.32); }
-#title::selection, #body::selection, #noteArea::selection { background: rgba(120,160,250,.32); color: inherit; }
+.rdr.ispdf { padding: 0; }
+.rdr.ispdf #pdfRow { gap: 0; padding: 0; }
+.rdr.ispdf .pdfpg { box-shadow: none; border-radius: 0; }
+.rdr.ispdf .rtopbar { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
+.textLayer ::selection { background-color: rgba(140,110,250,.38); color: transparent; }
+::selection { background-color: rgba(140,110,250,.38); }
+#title::selection, #body::selection, #noteArea::selection { background-color: rgba(140,110,250,.38); color: inherit; }
 .rdr.ispdf:not(.chrome) .rstatus { display: none; }
 .drawer { padding: 16px 30px 28px; }
 .drawer .dbody { padding: 0 0 14px; overflow-x: hidden; scrollbar-width: none; }
@@ -714,7 +718,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
-      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 15 (clean PDF, clear selection)</div>
+      <button class="duser" type="button" id="dUser"></button>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
@@ -3383,7 +3387,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   function openBook(id) {
     var m = books[id]; if (!m || readerOpen) return;
     bookId = id; bookKind = m.kind; bookTitle = m.title; readerOpen = true;
-    $('rdr').hidden = false; document.body.classList.add('reading');
+    $('rdr').hidden = false; document.body.classList.add('reading'); try { var de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen({navigationUI:'hide'}).catch(function(){}); } catch (e) {}
     $('rTitle').textContent = bookTitle; $('notesBook').textContent = bookTitle;
     $('rLoading').hidden = false; $('rLoading').textContent = 'Opening ' + bookTitle + '…';
     curTab = 'toc'; setChrome(false); closeSheet(); clearSel();
@@ -3422,7 +3426,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     epubCfi = null; epubHref = ''; epubLabel = ''; epubFrac = null; locReady = false; tocItems = []; tocCur = -1; quoteText = '';
     var id = bookId; bookId = null; bookKind = ''; bookTitle = '';
     $('epubHost').textContent = ''; $('epubHost').hidden = true; $('pdfWrap').hidden = true; $('pdfRow').textContent = ''; pdfBoxes = []; pdfBuiltFor = ''; try { if (pdfObs) pdfObs.disconnect(); } catch (e) {}
-    $('rdr').hidden = true; $('rdr').classList.remove('ispdf'); document.body.classList.remove('reading');
+    $('rdr').hidden = true; $('rdr').classList.remove('ispdf'); document.body.classList.remove('reading'); try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); } catch (e) {}
     $('rdr').classList.remove('chrome', 'sheetopen', 'aa'); $('selBar').hidden = true;
     $('tocList').textContent = ''; $('marksList').textContent = ''; $('sRes').textContent = ''; $('sStat').textContent = '';
     clearInterval(clockTimer); wakeOff();
@@ -3638,7 +3642,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
       'a,a *{color:' + accent + ' !important;}' +
       'img,svg,video,table,pre,iframe{max-width:100% !important;height:auto !important;}' +
       'pre{white-space:pre-wrap !important;}p,li,td,th,blockquote,h1,h2,h3,h4,h5,h6,a{overflow-wrap:anywhere !important;word-break:normal;}' +
-      '::selection{background:rgba(120,160,250,.34) !important;}';
+      '::selection{background-color:rgba(140,110,250,.38) !important;}';
   }
   function applyReaderStyle(reflow) {
     if (!rendition) return;
