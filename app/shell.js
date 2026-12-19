@@ -105,6 +105,8 @@ class Shell {
             click(byId('dClose'));
     }
     openPanel(panel, tab) {
+        this.drawerTab = tab;
+        document.body.classList.add('tabpage');
         if (!drawerIsOpen())
             click(byId('menuBtn'));
         window.setTimeout(() => {
@@ -160,6 +162,9 @@ class Shell {
         const open = drawerIsOpen();
         if (!open)
             this.drawerTab = null;
+        const page = open && (this.drawerTab === 'lexicon' || this.drawerTab === 'me');
+        if (document.body.classList.contains('tabpage') !== page)
+            document.body.classList.toggle('tabpage', page);
         const current = open ? this.drawerTab || 'more' : modeOf() === 'read' ? 'library' : 'write';
         this.buttons.forEach((b, id) => {
             if (id === current) {

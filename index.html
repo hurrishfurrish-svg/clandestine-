@@ -708,11 +708,63 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
 .drawer .panel { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 14px 0 0 !important; }
 .drawer .panel input, .drawer .panel select, .drawer .panel textarea { box-sizing: border-box; width: 100%; }
 .drawer .panel > * + * { margin-top: 14px; }
+/* v16 */
+.rstatus { display: none !important; }
+.rtw { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 0 6px; }
+.rtw .rt { flex: none; width: 100%; padding: 0; }
+.rwd { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 12px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font: 600 13px/1 var(--font-ui); cursor: pointer; }
+.rwd i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font: italic 600 13px/1 Georgia, serif; }
+.rveil { position: fixed; inset: 0; z-index: 70; background: transparent; }
+.rpop { position: fixed; z-index: 71; left: 14px; top: calc(env(safe-area-inset-top, 0px) + 66px); width: 260px; padding: 6px 18px 10px; border-radius: 20px; border: 1px solid var(--glass-line); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 18px 44px rgba(15,27,56,.3); color: var(--ink); font-family: var(--font-ui); transform-origin: 30px 0; opacity: 0; transform: scale(.85); transition: transform .16s cubic-bezier(.2,.8,.2,1), opacity .12s ease; }
+.rpop.open { opacity: 1; transform: none; }
+.rpl { font: 700 12px/1 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 12px 0 6px; }
+.rpr { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.rpr span { color: var(--muted); } .rpr b { font-size: 16px; }
+.rdr:not([hidden]) { animation: rIn .3s cubic-bezier(.2,.8,.2,1); }
+.rdr.out { animation: rOut .2s ease forwards; pointer-events: none; }
+@keyframes rIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes rOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.98); } }
+.app[data-mode] > * { animation: vslide .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes vslide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.ndv { position: fixed; inset: 0; z-index: 80; background: rgba(15,27,56,.38); opacity: 0; transition: opacity .28s ease; }
+.ndv.open { opacity: 1; }
+.nds { position: fixed; z-index: 81; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 30px; padding: 10px 26px 26px; background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%); border: 1px solid var(--glass-line); box-shadow: 0 24px 56px rgba(15,27,56,.35); color: var(--ink); font-family: var(--font-ui); transform: translateY(110%); transition: transform .32s cubic-bezier(.2,.9,.2,1); }
+.nds.open { transform: none; }
+.nds:not(.open) { transition-duration: .22s; transition-timing-function: cubic-bezier(.4,0,1,1); }
+.ndh { width: 40px; height: 5px; border-radius: 3px; background: rgba(15,27,56,.2); margin: 0 auto 14px; }
+.ndt { font: 700 22px/1.2 var(--font-ui); letter-spacing: -.015em; }
+.nds2 { font-size: 14px; color: var(--muted); margin-top: 2px; }
+#ndTitle { width: 100%; box-sizing: border-box; height: 52px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, #fff); padding: 0 16px; font: 500 17px/1 var(--font-ui); margin-top: 16px; color: var(--ink); }
+.ndk { display: flex; gap: 6px; margin-top: 14px; }
+.ndk button { height: 40px; padding: 0 15px; border-radius: 20px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, #fff); color: var(--ink); font: 600 15px/1 var(--font-ui); cursor: pointer; white-space: nowrap; }
+.ndk button.on { background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #EAF6FF; border-color: transparent; }
+.ndb { display: flex; gap: 10px; margin-top: 20px; }
+.ndb button { min-height: 50px; border-radius: 16px; font: 600 16px/1 var(--font-ui); cursor: pointer; }
+.ndc { flex: 1; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.ndg { flex: 2; border: 1px solid rgba(190,227,255,.5); background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #EAF6FF; font-weight: 700 !important; }
+/* Lexicon and Me open as their own full pages */
+body.tabpage #dScrim { display: none !important; }
+body.tabpage .drawer { top: 0; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: none; height: auto; border: 0; border-radius: 0; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: calc(env(safe-area-inset-top, 0px) + 22px) 22px calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(18px); opacity: 0; transform-origin: center; transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s ease, visibility 0s linear .24s; }
+body.tabpage .drawer.open { transform: none; opacity: 1; transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
+body.tabpage .drawer::before, body.tabpage .drawer .dback, body.tabpage #dClose { display: none; }
+body.tabpage #dPTitle { font: 700 32px/1.1 var(--font-ui); letter-spacing: -.025em; }
+body.tabpage .drawer .dphead { padding: 0 0 8px; min-height: 48px; }
+body.tabpage .drawer .dbody { padding-bottom: 20px; }
+@media (prefers-reduced-motion: reduce) { .rdr:not([hidden]), .rdr.out, .app[data-mode] > *, .rpop, .nds, .ndv, body.tabpage .drawer { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="app" id="app" data-mode="write">
     <div class="dscrim" id="dScrim"></div>
+    <div class="ndv" id="ndv" hidden></div>
+  <div class="nds ui" id="nds" role="dialog" aria-label="New draft" hidden>
+    <div class="ndh"></div>
+    <div class="ndt">New draft</div>
+    <div class="nds2">Give it a name now or leave it blank.</div>
+    <input type="text" id="ndTitle" placeholder="Untitled" maxlength="120" autocomplete="off">
+    <div class="ndk" id="ndKinds"><button type="button" class="on" data-k="Story">Story</button><button type="button" data-k="Poem">Poem</button><button type="button" data-k="Essay">Essay</button><button type="button" data-k="Notes">Notes</button></div>
+    <div class="ndb"><button type="button" class="ndc" id="ndCancel">Cancel</button><button type="button" class="ndg" id="ndCreate">Create draft</button></div>
+  </div>
     <aside class="drawer ui" id="drawer" aria-label="Menu" aria-hidden="true">
       <div class="dhead">
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1191,13 +1243,25 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
 <div class="rdr ui" id="rdr" hidden>
   <div class="rtopbar" id="rTop">
     <button class="ib" type="button" id="rBack" aria-label="Back to library"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="rt" id="rTitle">Book</div>
+    <div class="rtw"><div class="rt" id="rTitle">Book</div><button type="button" class="rwd" id="rWords" aria-haspopup="dialog" aria-label="Reading numbers"><span id="rWordsN">0 words</span><i aria-hidden="true">i</i></button></div>
     <button class="ib" type="button" id="rSearchBtn" aria-label="Search in this book"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="ib" type="button" id="rMark" aria-label="Bookmark this page" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
     <button class="ib" type="button" id="rAaBtn" aria-label="Text and page settings">Aa</button>
     <button class="ib" type="button" id="rMenuBtn" aria-label="Contents, bookmarks and notes"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </div>
 
+  <div class="rveil" id="rVeil" hidden></div>
+  <div class="rpop" id="rPop" role="dialog" aria-label="Reading numbers" hidden>
+    <div class="rpl">This book</div>
+    <div class="rpr"><span>Page</span><b id="rpPage">-</b></div>
+    <div class="rpr"><span>Done</span><b id="rpPct">-</b></div>
+    <div class="rpr"><span>Time</span><b id="rpClock">-</b></div>
+    <div class="rpl">Today</div>
+    <div class="rpr"><span>Words read</span><b id="rpWords">0</b></div>
+    <div class="rpr"><span>Pages</span><b id="rpPages">0</b></div>
+    <div class="rpr"><span>Minutes</span><b id="rpMin">0</b></div>
+    <div class="rpr"><span>Day streak</span><b id="rpStreak">0</b></div>
+  </div>
   <div class="rstage" id="rstage">
     <div id="epubHost" hidden></div>
     <div id="pdfWrap" hidden>
@@ -1471,7 +1535,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   try { var st = JSON.parse(lsGet(KEY_SET) || '{}'); Object.assign(settings, st); legacyPaper = st.paper; } catch (e) {}
   if (!settings.theme && legacyPaper) settings.theme = legacyPaper === 'dark' ? 'cocoa' : 'oat';
   if (THEMES.indexOf(settings.theme) < 0) {
-    settings.theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'cocoa' : 'oat';
+    settings.theme = 'oat';
   }
   var FONT_LEGACY = { serif: 'classic', sans: 'clean', mono: 'typewriter' };
   if (FONT_LEGACY[settings.font]) settings.font = FONT_LEGACY[settings.font];
@@ -3387,7 +3451,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   function openBook(id) {
     var m = books[id]; if (!m || readerOpen) return;
     bookId = id; bookKind = m.kind; bookTitle = m.title; readerOpen = true;
-    $('rdr').hidden = false; document.body.classList.add('reading'); try { var de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen({navigationUI:'hide'}).catch(function(){}); } catch (e) {}
+    clearTimeout(rdrT); $('rdr').classList.remove('out'); $('rdr').hidden = false; document.body.classList.add('reading'); try { var de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen({navigationUI:'hide'}).catch(function(){}); } catch (e) {}
     $('rTitle').textContent = bookTitle; $('notesBook').textContent = bookTitle;
     $('rLoading').hidden = false; $('rLoading').textContent = 'Opening ' + bookTitle + '…';
     curTab = 'toc'; setChrome(false); closeSheet(); clearSel();
@@ -3414,6 +3478,8 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     });
   }
 
+  var rdrT = 0;
+  function rdrHide() { var r = $('rdr'); r.classList.add('out'); clearTimeout(rdrT); rdrT = setTimeout(function () { r.hidden = true; r.classList.remove('out'); }, 200); }
   function closeReader() {
     if (!readerOpen) return;
     if (typeof laStop === 'function') laStop();
@@ -3426,7 +3492,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     epubCfi = null; epubHref = ''; epubLabel = ''; epubFrac = null; locReady = false; tocItems = []; tocCur = -1; quoteText = '';
     var id = bookId; bookId = null; bookKind = ''; bookTitle = '';
     $('epubHost').textContent = ''; $('epubHost').hidden = true; $('pdfWrap').hidden = true; $('pdfRow').textContent = ''; pdfBoxes = []; pdfBuiltFor = ''; try { if (pdfObs) pdfObs.disconnect(); } catch (e) {}
-    $('rdr').hidden = true; $('rdr').classList.remove('ispdf'); document.body.classList.remove('reading'); try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); } catch (e) {}
+    rdrHide(); $('rdr').classList.remove('ispdf'); try { popClose(); } catch (e) {} document.body.classList.remove('reading'); try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); } catch (e) {}
     $('rdr').classList.remove('chrome', 'sheetopen', 'aa'); $('selBar').hidden = true;
     $('tocList').textContent = ''; $('marksList').textContent = ''; $('sRes').textContent = ''; $('sStat').textContent = '';
     clearInterval(clockTimer); wakeOff();
@@ -4773,9 +4839,10 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     var d = drafts.filter(function (x) { return x.id === id; })[0]; if (!d || d === cur) return;
     saveNow(); cur = d; loadCur(); renderDrafts(); toast('Opened “' + ((cur.title || '').trim() || 'Untitled draft') + '”.');
   }
-  function newDraft() {
+  function newDraft(title, kind) {
     saveNow();
-    var d = { id: uid(), title: '', text: '', at: Date.now(), created: Date.now() };
+    var d = { id: uid(), title: (typeof title === 'string' ? title.trim() : ''), text: '', at: Date.now(), created: Date.now() };
+    if (kind) d.kind = kind;
     drafts.push(d); cur = d; persistDrafts(); loadCur(); renderDrafts(); closeDrawer(); enterEditor(); try { titleEl.focus(); } catch (e) {}
   }
   function deleteDraft(id) {
@@ -4864,7 +4931,30 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   [].slice.call($('dhChips').querySelectorAll('button')).forEach(function (b) {
     b.addEventListener('click', function () { dhFilter = b.getAttribute('data-f'); renderDraftHome(); });
   });
-  $('dhNew').addEventListener('click', function () { newDraft(); });
+  function ndOpen() {
+    $('ndTitle').value = ''; $('ndv').hidden = false; $('nds').hidden = false;
+    void $('nds').offsetWidth; $('ndv').classList.add('open'); $('nds').classList.add('open'); navPush('nd');
+    setTimeout(function () { try { $('ndTitle').focus(); } catch (e) {} }, 320);
+  }
+  function ndHide() {
+    $('ndv').classList.remove('open'); $('nds').classList.remove('open');
+    setTimeout(function () { if (!$('nds').classList.contains('open')) { $('ndv').hidden = true; $('nds').hidden = true; } }, 260);
+  }
+  function ndClose() { if ($('nds').hidden || !$('nds').classList.contains('open')) return; ndHide(); navDrop('nd'); }
+  navClosers.nd = function () { ndHide(); };
+  $('dhNew').addEventListener('click', ndOpen);
+  $('ndv').addEventListener('click', ndClose);
+  $('ndCancel').addEventListener('click', ndClose);
+  [].slice.call($('ndKinds').querySelectorAll('button')).forEach(function (b) {
+    b.addEventListener('click', function () { [].slice.call($('ndKinds').querySelectorAll('button')).forEach(function (x) { x.classList.toggle('on', x === b); }); });
+  });
+  function ndCreate() {
+    var k = $('ndKinds').querySelector('.on'); var t = $('ndTitle').value;
+    var kk = k ? k.getAttribute('data-k') : '';
+    ndHide(); navDrop('nd'); setTimeout(function () { newDraft(t, kk); }, 160);
+  }
+  $('ndCreate').addEventListener('click', ndCreate);
+  $('ndTitle').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ndCreate(); } });
   $('edBack').addEventListener('click', leaveEditor);
   $('edTools').addEventListener('click', function () { if (drawerOpen) closeDrawer(); else openDrawer(); });
   window.clandestineUI = { writeHome: function () { if (mode !== 'write') setMode('write'); if (isEditing()) leaveEditor(); else showHomeUI(); } };
@@ -4895,10 +4985,47 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     if (!cur || !tot) return;
     if (cur !== pgCand) { pgCand = cur; pgAt = Date.now(); return; }
     if (Date.now() - pgAt >= 4000 && !pgRead[cur] && Date.now() - lastAct < 180000) {
-      pgRead[cur] = 1; lsSet('clandestine:pgread:' + bookId, JSON.stringify(pgRead)); addStat('pg', 1);
+      pgRead[cur] = 1; lsSet('clandestine:pgread:' + bookId, JSON.stringify(pgRead)); addStat('pg', 1); addStat('wr', wordsOnPage(cur)); refreshWords();
       var bm = books[bookId]; if (bm) { bm.pgread = Object.keys(pgRead).length; bm.pgtotal = tot; touchMeta({}); }
     }
   }, 1000);
+  function wordsOnPage(cur) {
+    try {
+      if (bookKind === 'pdf') {
+        var pg = document.querySelectorAll('.pdfpg')[cur - 1], tl = pg && pg.querySelector('.textLayer');
+        var n = tl ? (tl.textContent || '').trim().split(/\s+/).filter(Boolean).length : 0;
+        if (n > 20) return n;
+      }
+    } catch (e) {}
+    return 230;
+  }
+  function refreshWords() {
+    var r = stats.days[dk()] || {};
+    var el = $('rWordsN'); if (el) el.textContent = fmt(r.wr || 0) + ' words';
+  }
+  setInterval(function () { if (readerOpen) refreshWords(); }, 3000);
+  function popOpen() {
+    refreshWords();
+    var r = stats.days[dk()] || {}, l = ($('stL').textContent || ''), rr = ($('stR').textContent || '');
+    var pm = l.match(/Page\s+(\d+)\s+of\s+(\d+)/i), pc = rr.match(/(\d+)%/), ck = rr.match(/\d{1,2}:\d{2}\s*[AP]M/i);
+    $('rpPage').textContent = pm ? pm[1] + ' of ' + pm[2] : (l || '-');
+    $('rpPct').textContent = pc ? pc[1] + '%' : '-';
+    $('rpClock').textContent = ck ? ck[0] : (($('stR').getAttribute('data-clock')) || '-');
+    $('rpWords').textContent = fmt(r.wr || 0); $('rpPages').textContent = fmt(r.pg || 0); $('rpMin').textContent = fmt(Math.round((r.rs || 0) / 60));
+    var st = 0, d = new Date(); if (!activeDay(dk(d))) d.setDate(d.getDate() - 1);
+    while (activeDay(dk(d))) { st++; d.setDate(d.getDate() - 1); }
+    $('rpStreak').textContent = String(st);
+    $('rVeil').hidden = false; $('rPop').hidden = false; void $('rPop').offsetWidth; $('rPop').classList.add('open');
+  }
+  function popClose() {
+    if ($('rPop').hidden) return;
+    $('rPop').classList.remove('open');
+    setTimeout(function () { if (!$('rPop').classList.contains('open')) { $('rPop').hidden = true; $('rVeil').hidden = true; } }, 170);
+    $('rVeil').hidden = true;
+  }
+  $('rWords').addEventListener('click', function (e) { e.stopPropagation(); if ($('rPop').hidden || !$('rPop').classList.contains('open')) popOpen(); else popClose(); });
+  $('rVeil').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); popClose(); });
+  $('rVeil').addEventListener('click', function (e) { e.stopPropagation(); popClose(); });
   function activeDay(k) { var r = stats.days[k]; return !!r && ((r.rs || 0) >= 300 || (r.ws || 0) >= 50); }
   function streakInfo() {
     var d = new Date(), n = 0, today = activeDay(dk(d));
