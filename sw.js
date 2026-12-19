@@ -1,7 +1,7 @@
 /* Clandestine service worker: keeps the app working offline. */
-var SHELL = 'clandestine-shell-v20';
+var SHELL = 'clandestine-shell-v21';
 var RUNTIME = 'clandestine-runtime-v1';
-var FILES = ['./', 'index.html', 'app/shell.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+var FILES = ['./', 'index.html', 'app/shell.js', 'manifest.webmanifest', 'icon-v2-180.png', 'icon-v2-192.png', 'icon-v2-512.png'];
 var VENDOR = ['vendor/jszip.min.js', 'vendor/pdf.js', 'vendor/pdf.worker.js', 'vendor/epub.min.js'];
 var CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'api.fontshare.com', 'cdn.fontshare.com'];
 
