@@ -693,6 +693,17 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
 .dmenu { gap: 12px; }
 .drawer .dbody { padding: 0 2px 10px; }
 .dmenu .tab b { font-size: 13px; overflow-wrap: anywhere; }
+/* v15 */
+.textLayer ::selection { background: linear-gradient(90deg, rgba(96,165,250,.34), rgba(167,139,250,.32), rgba(244,114,182,.30)); color: transparent; }
+::selection { background: rgba(120,160,250,.32); }
+#title::selection, #body::selection, #noteArea::selection { background: rgba(120,160,250,.32); color: inherit; }
+.rdr.ispdf:not(.chrome) .rstatus { display: none; }
+.drawer { padding: 16px 30px 28px; }
+.drawer .dbody { padding: 0 0 14px; overflow-x: hidden; scrollbar-width: none; }
+.drawer .dbody::-webkit-scrollbar { display: none; }
+.drawer .panel { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 14px 0 0 !important; }
+.drawer .panel input, .drawer .panel select, .drawer .panel textarea { box-sizing: border-box; width: 100%; }
+.drawer .panel > * + * { margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -703,7 +714,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="brand">Clandestine</div>
       </div>
-      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 14 (butter and navy)</div>
+      <button class="duser" type="button" id="dUser"></button><div class="note" style="margin:4px 0 0;font-size:12px">Version 15 (clean PDF, clear selection)</div>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
       <div class="dbody" id="dBody">
         <nav class="dmenu" id="dMenu" aria-label="Tools">
@@ -1203,7 +1214,6 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     <div class="selrow">
       <button class="sb" type="button" id="selCopy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10v12H9zM5 15V3h10"/></svg><span>Copy</span></button>
       <button class="sb" type="button" id="selQuote"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7H6v6h4l-2 4M18 7h-4v6h4l-2 4"/></svg><span>Quote</span></button>
-      <button class="sb" type="button" id="selTrans"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M12 5c-1 4-4 7-8 9M14 21l4-10 4 10M15.5 18h5"/></svg><span>Translate</span></button>
       <button class="sb" type="button" id="selMoreBtn" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg><span>More</span></button>
     </div>
     <div class="selmore" id="selMore" hidden>
@@ -3412,7 +3422,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     epubCfi = null; epubHref = ''; epubLabel = ''; epubFrac = null; locReady = false; tocItems = []; tocCur = -1; quoteText = '';
     var id = bookId; bookId = null; bookKind = ''; bookTitle = '';
     $('epubHost').textContent = ''; $('epubHost').hidden = true; $('pdfWrap').hidden = true; $('pdfRow').textContent = ''; pdfBoxes = []; pdfBuiltFor = ''; try { if (pdfObs) pdfObs.disconnect(); } catch (e) {}
-    $('rdr').hidden = true; document.body.classList.remove('reading');
+    $('rdr').hidden = true; $('rdr').classList.remove('ispdf'); document.body.classList.remove('reading');
     $('rdr').classList.remove('chrome', 'sheetopen', 'aa'); $('selBar').hidden = true;
     $('tocList').textContent = ''; $('marksList').textContent = ''; $('sRes').textContent = ''; $('sStat').textContent = '';
     clearInterval(clockTimer); wakeOff();
@@ -3628,7 +3638,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
       'a,a *{color:' + accent + ' !important;}' +
       'img,svg,video,table,pre,iframe{max-width:100% !important;height:auto !important;}' +
       'pre{white-space:pre-wrap !important;}p,li,td,th,blockquote,h1,h2,h3,h4,h5,h6,a{overflow-wrap:anywhere !important;word-break:normal;}' +
-      '::selection{background:' + sel + ' !important;}';
+      '::selection{background:rgba(120,160,250,.34) !important;}';
   }
   function applyReaderStyle(reflow) {
     if (!rendition) return;
@@ -3825,11 +3835,6 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
   $('selDefine').addEventListener('click', function () {
     var w = sel && cleanWord(sel.text); if (w) showDefine(w, sel.rect);
   });
-  $('selTrans').addEventListener('click', function () {
-    var t = sel && sel.text; if (!t) return;
-    if (navigator.onLine === false) { toast('Translate needs internet.'); return; }
-    window.open('https://translate.google.com/?sl=auto&tl=en&op=translate&text=' + encodeURIComponent(t.slice(0, 800)), '_blank', 'noopener');
-  });
   $('selAsk').addEventListener('click', function () {
     var t = sel && sel.text; if (!t) return;
     quoteText = t; $('selBar').hidden = true; sel = null; openSheet('ask');
@@ -3924,7 +3929,7 @@ body:not(.dhome) .dfab, .app[data-mode="read"] ~ .dfab { display: none; }
     return ensurePdf().then(function () { return file.arrayBuffer(); }).then(function (buf) {
       return pdfjs().getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
     }).then(function (doc) {
-      pdfDoc = doc;
+      pdfDoc = doc; $('rdr').classList.add('ispdf');
       var pos = readPos();
       pdfPage = Math.min(doc.numPages, Math.max(1, (pos && pos.type === 'pdf' && pos.page) || 1));
       pdfZoom = (pos && pos.type === 'pdf' && pos.zoom) || 1;
