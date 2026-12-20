@@ -24,7 +24,7 @@ const TABS: TabDef[] = [
   { id: 'write', label: 'Write', icon: '<path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/>' },
   { id: 'lexicon', label: 'Lexicon', icon: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/>' },
   { id: 'me', label: 'Me', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' },
-  { id: 'more', label: 'More', icon: '<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g>' }
+  { id: 'more', label: 'Menu', icon: '<path d="M4 7h16M4 12h16M4 17h16"/>' }
 ];
 
 /* icons for the tiles in the More sheet, keyed by data-panel */
@@ -139,6 +139,7 @@ class Shell {
   private openPanel(panel: string, tab: TabId): void {
     this.drawerTab = tab;
     document.body.classList.add('tabpage');
+    document.body.classList.remove('tabmenu');
     if (!drawerIsOpen()) click(byId('menuBtn'));
     window.setTimeout(() => {
       if (inPanel()) click(byId('dBack'));
@@ -172,23 +173,25 @@ class Shell {
       this.openPanel('account', 'me');
       return;
     }
-    /* more */
-    if (drawerIsOpen() && !this.drawerTab) {
+    /* menu */
+    if (drawerIsOpen() && this.drawerTab === 'more' && !inPanel()) {
+      this.drawerTab = null;
       this.closeDrawer();
-    } else if (drawerIsOpen()) {
-      this.drawerTab = null;
-      if (inPanel()) click(byId('dBack'));
-      this.sync();
-    } else {
-      this.drawerTab = null;
-      click(byId('menuBtn'));
+      return;
     }
+    this.drawerTab = 'more';
+    document.body.classList.add('tabpage', 'tabmenu');
+    if (!drawerIsOpen()) click(byId('menuBtn'));
+    else if (inPanel()) click(byId('dBack'));
+    this.sync();
   }
 
   private sync(): void {
     const open = drawerIsOpen();
     if (!open) this.drawerTab = null;
-    const page = open && (this.drawerTab === 'lexicon' || this.drawerTab === 'me');
+    const page = open && (this.drawerTab === 'lexicon' || this.drawerTab === 'me' || this.drawerTab === 'more');
+    const mp = open && this.drawerTab === 'more';
+    if (document.body.classList.contains('tabmenu') !== mp) document.body.classList.toggle('tabmenu', mp);
     if (document.body.classList.contains('tabpage') !== page) document.body.classList.toggle('tabpage', page);
     const current: TabId = open ? this.drawerTab || 'more' : modeOf() === 'read' ? 'library' : 'write';
     this.buttons.forEach((b, id) => {

@@ -750,6 +750,19 @@ body.tabpage .drawer::before, body.tabpage .drawer .dback, body.tabpage #dClose 
 body.tabpage #dPTitle { font: 700 32px/1.1 var(--font-ui); letter-spacing: -.025em; }
 body.tabpage .drawer .dphead { padding: 0 0 8px; min-height: 48px; }
 body.tabpage .drawer .dbody { padding-bottom: 20px; }
+
+/* menu page */
+body.tabpage .drawer .dhead { padding: 0 0 10px; }
+body.tabpage .drawer .dhead .brand { font: 600 36px/1.1 var(--font-read, Lora, Georgia, serif); letter-spacing: -.02em; color: var(--ink); }
+body.tabmenu .drawer.inpanel .dback { display: inline-flex; }
+body.tabpage .dmenu { display: block; }
+body.tabpage .dmenu .dgrp { display: block; margin: 18px 4px 8px; font: 700 12px/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+body.tabpage .dmenu .tab { position: relative; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; align-content: center; align-items: center; text-align: left; column-gap: 14px; row-gap: 2px; width: 100%; min-height: 64px; margin: 0 0 8px; padding: 10px 40px 10px 12px; border-radius: 18px; }
+body.tabpage .dmenu .tab .ico { grid-row: 1 / span 2; grid-column: 1; width: 40px; height: 40px; }
+body.tabpage .dmenu .tab > b, body.tabpage .dmenu .tab > span:not(.ico) { grid-column: 2; }
+body.tabpage .dmenu .tab > b { display: block; font-size: 16px; }
+body.tabpage .dmenu .tab > span:not(.ico) { display: block; font-size: 13px; opacity: .65; }
+body.tabpage .dmenu .tab::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; opacity: .4; transform: translateY(-50%) rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { .rdr:not([hidden]), .rdr.out, .app[data-mode] > *, .rpop, .nds, .ndv, body.tabpage .drawer { animation: none !important; transition: none !important; } }
 /* v17 */
 .stats[data-only="write"] { display: none !important; }
@@ -810,7 +823,7 @@ body.dhome .dhv { animation: popIn .3s cubic-bezier(.2,.8,.2,1); }
     <aside class="drawer ui" id="drawer" aria-label="Menu" aria-hidden="true">
       <div class="dhead">
         <button class="dclose" type="button" id="dClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        <div class="brand">Clandestine</div>
+        <div class="brand">Menu</div>
       </div>
       <button class="duser" type="button" id="dUser"></button>
       <div class="dphead" id="dPHead"><button class="dback" type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span></button><b id="dPTitle"></b></div>
