@@ -601,7 +601,7 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
 .shelf-title { font-size: 32px; }
 
 /* floating glass nav bar */
-.tabbar { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; height: 68px; padding: 0 4px; border-radius: 0; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; pointer-events: none; display: flex; gap: 4px; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.tabbar { position: fixed; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 45; height: 68px; padding: 0 8px; border-radius: 30px; border: 1px solid rgba(15,27,56,.1); background: color-mix(in srgb, var(--surface) 96%, transparent); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 16px 38px rgba(15,27,56,.3), 0 2px 6px rgba(15,27,56,.12), inset 0 1px 0 rgba(255,255,255,.8); display: flex; gap: 4px; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
 .tabbar button { pointer-events: auto; }
 .tabbar button:not([aria-current="page"]):not(.tbadd) { color: var(--muted); filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--bg) 90%, transparent)); }
 body.reading .tabbar, body.editing .tabbar { transform: translateY(160%); opacity: 0; pointer-events: none; }
@@ -661,13 +661,13 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
 body.reading .tabbar, body.editing .tabbar { transform: translateY(160%); opacity: 0; pointer-events: none; }
 .tabbar button:active { transform: scale(.92); }
 .tabbar button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
-.tabbar { align-items: flex-end; height: 68px; padding: 0 4px; gap: 0; }
+.tabbar { align-items: center; gap: 0; }
 .tabbar button { flex: 1 1 0; min-width: 0; height: 58px; border-radius: 14px; border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; font: 600 11px/1 var(--font-ui); letter-spacing: .01em; transition: color .2s, transform .12s; overflow: visible; }
 .tabbar button .tblab { max-width: none; opacity: 1; margin: 0; white-space: nowrap; }
 .tabbar button[aria-current="page"] { flex-grow: 1; background: none; box-shadow: none; color: var(--accent); }
 .tabbar button[aria-current="page"] .tblab { font-weight: 800; margin: 0; }
 :root[data-paper="cocoa"] .tabbar button[aria-current="page"] { background: none; color: var(--gold); }
-.tabbar button.tbadd { flex: 0 0 64px; width: 64px; height: 60px; margin: 0 6px 6px; border-radius: 20px; background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #F7F1E6; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 22px rgba(15,27,56,.35); }
+.tabbar button.tbadd { flex: 0 0 62px; width: 62px; height: 58px; margin: 0 4px 14px; border-radius: 20px; background: linear-gradient(140deg, #1E2F55, #0F1B38); color: #F7F1E6; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 22px rgba(15,27,56,.35); }
 .tabbar button.tbadd .tblab { display: none; }
 .tabbar button.tbadd svg { width: 28px; height: 28px; }
 :root[data-paper="cocoa"] .tabbar button.tbadd { background: linear-gradient(140deg, #EBDDB8, #D6C08E); color: #0F1B38; }

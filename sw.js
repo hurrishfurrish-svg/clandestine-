@@ -1,5 +1,5 @@
 /* Clandestine service worker: keeps the app working offline. */
-var SHELL = 'clandestine-shell-v27';
+var SHELL = 'clandestine-shell-v28';
 var RUNTIME = 'clandestine-runtime-v1';
 var FILES = ['./', 'index.html', 'app/shell.js', 'manifest.webmanifest', 'icon-v2-180.png', 'icon-v2-192.png', 'icon-v2-512.png'];
 var VENDOR = ['vendor/jszip.min.js', 'vendor/pdf.js', 'vendor/pdf.worker.js', 'vendor/epub.min.js'];
