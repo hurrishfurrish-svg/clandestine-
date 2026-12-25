@@ -1,0 +1,63 @@
+name: Build Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install
+        run: npm install
+      - name: Compile TypeScript
+        run: npm run build
+      - name: Copy web files
+        run: |
+          mkdir -p www
+          cp index.html sw.js manifest.webmanifest icon-*.png www/
+          cp -r app vendor www/
+      - name: Add Android project
+        run: npx cap add android
+      - name: Use app icon
+        run: |
+          for d in mipmap-mdpi:48 mipmap-hdpi:72 mipmap-xhdpi:96 mipmap-xxhdpi:144 mipmap-xxxhdpi:192; do
+            dir=android/app/src/main/res/${d%%:*}
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              python3 - "$dir/$n.png" "${d##*:}" <<'PY'
+          import sys
+          from PIL import Image
+          Image.open("icon-v2-512.png").convert("RGBA").resize((int(sys.argv[2]),)*2).save(sys.argv[1])
+          PY
+            done
+          done
+        continue-on-error: true
+      - name: Sync
+        run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Clandestine-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Clandestine.apk
+          gh release delete latest-apk --cleanup-tag -y || true
+          gh release create latest-apk Clandestine.apk --title "Clandestine Android app" --notes "Download Clandestine.apk on your phone and open it to install."
