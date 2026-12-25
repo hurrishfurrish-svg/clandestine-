@@ -22,8 +22,6 @@ jobs:
           java-version: 17
       - name: Install
         run: npm install
-      - name: Compile TypeScript
-        run: npm run build
       - name: Copy web files
         run: |
           mkdir -p www
