@@ -2,8 +2,8 @@ const ICON_ATTRS = 'width="22" height="22" viewBox="0 0 24 24" fill="none" strok
 const TABS = [
     { id: 'library', label: 'Library', icon: '<path d="M4 5h4v14H4zM10 5h4v14h-4zM16.5 6.5l3.8-1 2 13.3-3.8 1z"/>' },
     { id: 'write', label: 'Write', icon: '<path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/>' },
+    { id: 'add', label: 'New', icon: '<path d="M12 5v14M5 12h14"/>' },
     { id: 'lexicon', label: 'Lexicon', icon: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/>' },
-    { id: 'me', label: 'Me', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' },
     { id: 'more', label: 'Menu', icon: '<path d="M4 7h16M4 12h16M4 17h16"/>' }
 ];
 const TILE_ICONS = {
@@ -61,6 +61,8 @@ class Shell {
             const b = document.createElement('button');
             b.type = 'button';
             b.setAttribute('aria-label', t.label);
+            if (t.id === 'add')
+                b.className = 'tbadd';
             b.innerHTML = '<svg ' + ICON_ATTRS + '>' + t.icon + '</svg><span class="tblab">' + t.label + '</span>';
             b.addEventListener('click', () => this.go(t.id));
             this.bar.appendChild(b);
@@ -121,6 +123,16 @@ class Shell {
         }, 30);
     }
     go(tab) {
+        if (tab === 'add') {
+            if (drawerIsOpen())
+                this.closeDrawer();
+            this.drawerTab = null;
+            if (modeOf() === 'read')
+                click(byId('addBtn'));
+            else
+                click(byId('dhNew'));
+            return;
+        }
         if (tab === 'library' || tab === 'write') {
             this.drawerTab = null;
             this.closeDrawer();
