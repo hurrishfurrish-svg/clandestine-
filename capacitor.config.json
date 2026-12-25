@@ -1,7 +1,0 @@
-{
-  "appId": "com.clandestine.app",
-  "appName": "Clandestine",
-  "webDir": "www",
-  "backgroundColor": "#F1E9D8",
-  "android": { "allowMixedContent": false }
-}

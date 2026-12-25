@@ -2,10 +2,5 @@
   "name": "clandestine",
   "private": true,
   "scripts": { "build": "tsc -p ." },
-  "devDependencies": { "typescript": "^5.4.0" },
-  "dependencies": {
-    "@capacitor/android": "^6.1.0",
-    "@capacitor/cli": "^6.1.0",
-    "@capacitor/core": "^6.1.0"
-  }
+  "devDependencies": { "typescript": "^5.4.0" }
 }
