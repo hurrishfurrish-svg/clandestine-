@@ -575,8 +575,6 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
 .shelf-title, .rhead, .acname, .lockscr h3, .dlg h3, #dpWord { font-family: var(--font-ui); font-weight: 700; letter-spacing: -0.02em; }
 .btn.primary, .seg button[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #000)); color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 70%, #000); }
 :root[data-paper="cocoa"] .btn.primary, :root[data-paper="cocoa"] .seg button[aria-pressed="true"] { background: linear-gradient(135deg, #E3C484, #C69A4A); color: #14110A; border-color: #C69A4A; }
-.tabbar { border-top: 1px solid var(--gold-soft); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-:root[data-paper="cocoa"] .tabbar { border-top-color: var(--line); }
 .tabbar button[aria-current="page"] .tbpill { background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
 .panel, .dlg, .mybox, .cont, .ent, .drow { border-color: color-mix(in srgb, var(--gold) 28%, var(--line)); }
 .dmenu .tab { border-left-color: var(--gold); }
@@ -603,7 +601,9 @@ body, .ui, button, input, textarea, select { font-family: var(--font-ui); }
 .shelf-title { font-size: 32px; }
 
 /* floating glass nav bar */
-.tabbar { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; height: 64px; padding: 6px; border-radius: 32px; border: 1px solid var(--glass-line); background: var(--glass); backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 16px 36px rgba(15,27,56,.24); display: flex; gap: 4px; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.tabbar { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; height: 64px; padding: 6px; border-radius: 32px; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; pointer-events: none; display: flex; gap: 4px; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+.tabbar button { pointer-events: auto; }
+.tabbar button:not([aria-current="page"]) { color: var(--ink); filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--bg) 90%, transparent)); }
 body.reading .tabbar, body.editing .tabbar { transform: translateY(160%); opacity: 0; pointer-events: none; }
 .tabbar button { flex: 1 1 0; min-width: 44px; min-height: 52px; border-radius: 26px; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 0; padding: 0; font: 700 14px/1 var(--font-ui); transition: flex-grow .3s cubic-bezier(.2,.8,.2,1), background-color .2s, color .2s; overflow: hidden; }
 .tabbar button .tblab { max-width: 0; opacity: 0; white-space: nowrap; overflow: hidden; transition: max-width .3s cubic-bezier(.2,.8,.2,1), opacity .2s, margin .3s; }
@@ -747,7 +747,8 @@ body.tabpage #dScrim { display: none !important; }
 body.tabpage .drawer { top: 0; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: none; height: auto; border: 0; border-radius: 0; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: calc(env(safe-area-inset-top, 0px) + 22px) 22px calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(18px); opacity: 0; transform-origin: center; transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s ease, visibility 0s linear .24s; }
 body.tabpage .drawer.open { transform: none; opacity: 1; transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
 body.tabpage .drawer::before, body.tabpage .drawer .dback, body.tabpage #dClose { display: none; }
-body.tabpage #dPTitle { font: 700 32px/1.1 var(--font-ui); letter-spacing: -.025em; }
+body.tabpage #dPTitle { font: 700 28px/1.15 var(--font-ui); letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dmenu .tab[data-panel="lex"], .dmenu .tab[data-panel="account"], .dmenu .tab[data-panel="drafts"], .dmenu .tab[data-panel="export"] { display: none !important; }
 body.tabpage .drawer .dphead { padding: 0 0 8px; min-height: 48px; }
 body.tabpage .drawer .dbody { padding-bottom: 20px; }
 
